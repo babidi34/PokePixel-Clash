@@ -1,0 +1,1520 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pixel Mon Battle</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23e8f0c6'/%3E%3Ccircle cx='32' cy='32' r='22' fill='%23d94242'/%3E%3Cpath d='M10 32h44v8H10z' fill='%23222'/%3E%3Ccircle cx='32' cy='36' r='9' fill='%23fff' stroke='%23222' stroke-width='4'/%3E%3C/svg%3E">
+  <style>
+    * { box-sizing: border-box; }
+    :root {
+      --screen: #dbe7b6;
+      --dark: #1f2f26;
+      --ink: #283828;
+      --line: #6d7c55;
+      --panel: #eef7cc;
+      --red: #d94242;
+      --blue: #3b70d9;
+      --yellow: #f3d35b;
+      --green: #4db66d;
+      --shadow: rgba(19, 31, 22, .28);
+    }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 18% 12%, rgba(243, 211, 91, .28), transparent 26%),
+        radial-gradient(circle at 82% 18%, rgba(59, 112, 217, .22), transparent 28%),
+        linear-gradient(135deg, #20263a, #111822 55%, #090d13);
+    }
+    button, select { font: inherit; }
+    .shell {
+      width: 100%;
+      max-width: 1600px;
+      min-height: 100vh;
+      height: 100vh;
+      margin: 0 auto;
+      padding: 8px;
+      display: grid;
+      gap: 12px;
+      grid-template-rows: auto 1fr;
+    }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 14px;
+      border: 4px solid #121a17;
+      border-radius: 18px;
+      background: linear-gradient(#f8ffd9, #dbe7b6);
+      box-shadow: 0 10px 0 #111822, 0 24px 40px rgba(0,0,0,.35);
+    }
+    h1 {
+      margin: 0;
+      font-size: 32px;
+      font-size: clamp(24px, 4vw, 48px);
+      letter-spacing: .03em;
+      text-transform: uppercase;
+      text-shadow: 3px 3px 0 #b8c78e;
+    }
+    .badge {
+      padding: 8px 10px;
+      border: 3px solid var(--dark);
+      border-radius: 999px;
+      background: #fff7c1;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+    .screen {
+      position: relative;
+      overflow: hidden;
+      min-height: 0;
+      border: 6px solid #111822;
+      border-radius: 24px;
+      background: var(--screen);
+      box-shadow: inset 0 0 0 5px #87966c, 0 22px 0 #070b10, 0 36px 60px rgba(0,0,0,.45);
+    }
+    .screen::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(rgba(255,255,255,.08) 50%, rgba(0,0,0,.04) 50%) 0 0 / 100% 4px,
+        radial-gradient(circle at 50% 10%, rgba(255,255,255,.22), transparent 38%);
+      pointer-events: none;
+      z-index: 20;
+    }
+    .hidden { display: none !important; }
+    .setup {
+      min-height: 0;
+      height: 100%;
+      display: grid;
+      grid-template-rows: auto 1fr;
+      grid-template-columns: minmax(280px, 360px) minmax(0, 1fr);
+      grid-template-areas:
+        "head head"
+        "teams dex";
+      gap: 12px;
+      padding: 16px;
+    }
+    .setup-head { grid-area: head; }
+    .setup-head, .battle-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+      padding: 10px;
+      border: 4px solid var(--dark);
+      background: var(--panel);
+      box-shadow: 5px 5px 0 var(--line);
+    }
+    .turn-help {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      gap: 10px;
+      padding: 10px;
+      border: 4px solid var(--dark);
+      background: #fff7c1;
+      box-shadow: 5px 5px 0 var(--line);
+      font-weight: 950;
+    }
+    .turn-chip {
+      padding: 8px 12px;
+      border: 3px solid var(--dark);
+      background: var(--red);
+      color: #fff;
+      text-shadow: 1px 1px 0 rgba(0,0,0,.45);
+    }
+    .turn-p2 .turn-chip { background: var(--blue); }
+    .hint { font-size: 14px; }
+    .teams {
+      grid-area: teams;
+      display: grid;
+      grid-template-columns: 1fr;
+      align-content: start;
+      gap: 12px;
+    }
+    .team-box, .dex-box, .battle-panel, .dialog, .bench {
+      border: 4px solid var(--dark);
+      background: var(--panel);
+      box-shadow: 5px 5px 0 var(--line);
+    }
+    .team-box { padding: 12px; min-height: 0; }
+    .team-box h2, .dex-box h2 { margin: 0 0 8px; font-size: 18px; text-transform: uppercase; }
+    .team-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .count-badge {
+      padding: 3px 8px;
+      border: 3px solid var(--dark);
+      background: #fff7c1;
+      font-size: 13px;
+    }
+    .team-list { display: grid; gap: 8px; min-height: 0; }
+    .team-slot {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px;
+      border: 3px solid var(--line);
+      background: #f8ffd9;
+      min-height: 54px;
+    }
+    .team-slot img { width: 44px; height: 44px; image-rendering: pixelated; }
+    .team-actions { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+    .dex-box {
+      grid-area: dex;
+      padding: 12px;
+      overflow: hidden;
+      min-height: 0;
+      display: grid;
+      grid-template-rows: auto auto auto 1fr;
+    }
+    .dex-toolbar {
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .player-pick {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    .pick-btn {
+      min-height: 44px;
+      border: 4px solid var(--dark);
+      padding: 8px 12px;
+      background: #fffde1;
+      color: var(--ink);
+      font-weight: 950;
+      cursor: pointer;
+      box-shadow: 4px 4px 0 var(--line);
+    }
+    .pick-btn.active[data-player="1"] { background: #ff9b8d; outline: 4px solid var(--red); }
+    .pick-btn.active[data-player="2"] { background: #a8c6ff; outline: 4px solid var(--blue); }
+    .pick-btn.active[data-mode="solo"] { background: #d8ffd9; outline: 4px solid var(--green); }
+    .pick-btn.active[data-mode="duo"] { background: #fff7c1; outline: 4px solid var(--yellow); }
+    .setup-note {
+      margin-bottom: 10px;
+      padding: 8px 10px;
+      border: 3px solid var(--dark);
+      background: #fff7c1;
+      box-shadow: 3px 3px 0 var(--line);
+      font-weight: 900;
+    }
+    input, select {
+      min-height: 40px;
+      border: 3px solid var(--dark);
+      background: #fffde1;
+      color: var(--ink);
+      padding: 8px;
+    }
+    .dex-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
+      gap: 8px;
+      max-height: none;
+      height: 100%;
+      min-height: 0;
+      overflow: auto;
+      padding-right: 4px;
+    }
+    .mon-card {
+      position: relative;
+      min-height: 138px;
+      display: grid;
+      place-items: center;
+      gap: 4px;
+      padding: 8px;
+      border: 3px solid var(--dark);
+      background: linear-gradient(#fffde1, #e7f0bd);
+      box-shadow: 3px 3px 0 var(--line);
+      cursor: pointer;
+      min-width: 0;
+    }
+    .mon-card:hover { filter: brightness(1.05); }
+    .mon-card.selected-p1 { outline: 5px solid var(--red); }
+    .mon-card.selected-p2 { outline: 5px solid var(--blue); }
+    .mon-card.mega { background: linear-gradient(145deg, #fffde1, #ffd4f0 48%, #cfe3ff); }
+    .mon-card.shiny { box-shadow: 3px 3px 0 var(--line), inset 0 0 0 4px rgba(243, 211, 91, .55); }
+    .tagline { font-size: 11px; font-weight: 950; letter-spacing: .04em; color: #8b1f33; }
+    .variant-actions { position: relative; z-index: 2; display: grid; grid-template-columns: 1fr 1fr; gap: 5px; width: 100%; }
+    .variant-btn {
+      border: 3px solid var(--dark);
+      background: #fffde1;
+      padding: 5px 4px;
+      font-weight: 950;
+      cursor: pointer;
+      font-size: 11px;
+    }
+    .variant-btn.shiny-choice { background: #fff0a8; }
+    .variant-btn.picked-p1 { outline: 3px solid var(--red); }
+    .variant-btn.picked-p2 { outline: 3px solid var(--blue); }
+    .mon-card.full-team:not(.selected-p1):not(.selected-p2) { opacity: .62; }
+    .mon-card img { width: 72px; height: 72px; image-rendering: pixelated; pointer-events: none; }
+    .mon-card strong { text-transform: capitalize; text-align: center; font-size: 13px; }
+    .types { display: flex; justify-content: center; gap: 4px; flex-wrap: wrap; }
+    .type {
+      padding: 2px 6px;
+      border: 2px solid rgba(0,0,0,.28);
+      border-radius: 999px;
+      color: #fff;
+      font-size: 10px;
+      text-transform: uppercase;
+      text-shadow: 1px 1px 0 rgba(0,0,0,.35);
+    }
+    .normal { background: #9a9a73; } .fire { background: #d85b28; } .water { background: #377bd9; }
+    .grass { background: #4aa84a; } .electric { background: #d5a90e; } .ice { background: #54aeca; }
+    .fighting { background: #a23525; } .poison { background: #87388c; } .ground { background: #c6a24e; }
+    .flying { background: #786ee8; } .psychic { background: #df3d74; } .bug { background: #8ba51b; }
+    .rock { background: #9d842e; } .ghost { background: #5b497a; } .dragon { background: #5c2ee0; }
+    .dark { background: #5e4a3d; } .steel { background: #8d8da7; } .fairy { background: #d97a9f; }
+    .primary {
+      min-height: 46px;
+      border: 4px solid var(--dark);
+      background: var(--yellow);
+      color: var(--ink);
+      padding: 9px 14px;
+      font-weight: 950;
+      cursor: pointer;
+      box-shadow: 4px 4px 0 var(--line);
+    }
+    .primary:hover:not(:disabled) { transform: translateY(-2px); filter: brightness(1.04); }
+    .primary:disabled { opacity: .45; cursor: not-allowed; }
+    .danger { background: #ff9b8d; }
+    .battle {
+      min-height: 0;
+      height: 100%;
+      display: grid;
+      grid-template-rows: auto auto minmax(390px, 1fr) auto;
+      gap: 12px;
+      padding: 16px;
+    }
+    .arena {
+      position: relative;
+      overflow: hidden;
+      border: 4px solid var(--dark);
+      background:
+        radial-gradient(ellipse at 16% 6%, rgba(255,255,255,.75), transparent 16%),
+        radial-gradient(ellipse at 84% 6%, rgba(255,255,255,.68), transparent 16%),
+        linear-gradient(180deg, #202a50 0 21%, #4c5b92 21% 34%, #141a28 34% 42%, #d8d5bf 42% 45%, #7a3333 45% 51%, #eee7cf 51% 54%, #567a64 54% 100%);
+      box-shadow: inset 0 0 0 5px #1a2438, 5px 5px 0 var(--line);
+      min-height: 390px;
+    }
+    .arena::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        repeating-linear-gradient(90deg, transparent 0 24px, rgba(255,255,255,.12) 24px 28px),
+        radial-gradient(ellipse at 50% 72%, rgba(255,255,255,.88), rgba(214,226,214,.95) 28%, rgba(65,126,85,.95) 29%, rgba(38,91,58,.95) 49%, transparent 50%);
+      opacity: .95;
+    }
+    .arena::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 68%;
+      width: min(78%, 760px);
+      height: 190px;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      background: rgba(255,255,255,.35);
+      border: 5px solid rgba(255,255,255,.82);
+      box-shadow: inset 0 0 0 14px rgba(185, 44, 44, .18), 0 0 40px rgba(255,255,255,.22);
+    }
+    .combatant {
+      position: absolute;
+      z-index: 2;
+      display: grid;
+      gap: 6px;
+      width: min(42%, 430px);
+    }
+    .p1 { left: 5%; bottom: 22px; }
+    .p2 { right: 5%; top: 70px; }
+    .status {
+      padding: 9px;
+      border: 4px solid var(--dark);
+      background: #fffde1;
+      box-shadow: 4px 4px 0 var(--line);
+    }
+    .status-row { display: flex; justify-content: space-between; gap: 8px; font-weight: 950; text-transform: capitalize; }
+    .status-flags { min-height: 20px; margin-top: 6px; display: flex; gap: 5px; flex-wrap: wrap; }
+    .flag { padding: 2px 6px; border: 2px solid var(--dark); font-size: 10px; font-weight: 950; background: #fff7c1; }
+    .flag.burn { background: #ff9b68; } .flag.poison { background: #c58cff; } .flag.paralysis { background: #ffe16b; } .flag.freeze { background: #9ce8ff; } .flag.sleep { background: #c8c3ff; } .flag.confusion { background: #ffb3d7; } .flag.flinch { background: #ffd28a; } .flag.guard { background: #a8c6ff; }
+    .hpbar {
+      height: 18px;
+      margin-top: 6px;
+      border: 3px solid var(--dark);
+      background: #d8d8b0;
+      overflow: hidden;
+    }
+    .hpfill { height: 100%; width: 100%; background: linear-gradient(90deg, #4db66d, #b8de48); transition: width .28s ease; }
+    .sprite-wrap { position: relative; min-height: 180px; display: grid; place-items: end center; }
+    .p2 .sprite-wrap { place-items: start center; }
+    .sprite-wrap::after {
+      content: "";
+      position: absolute;
+      bottom: 6px;
+      width: 170px;
+      height: 36px;
+      border-radius: 50%;
+      background: rgba(0,0,0,.22);
+    }
+    .p2 .sprite-wrap::after { bottom: auto; top: 122px; }
+    .sprite {
+      position: relative;
+      z-index: 1;
+      width: 180px;
+      height: 180px;
+      width: clamp(130px, 20vw, 220px);
+      height: clamp(130px, 20vw, 220px);
+      object-fit: contain;
+      image-rendering: pixelated;
+      filter: drop-shadow(8px 8px 0 rgba(0,0,0,.12));
+    }
+    .p1 .sprite { transform: scaleX(-1); }
+    .hit { animation: hit .34s ease; }
+    .attack { animation: attack .28s ease; }
+    .charge { animation: charge .72s ease; }
+    .morph { animation: morph .9s ease; }
+    .faint { animation: faint .7s ease forwards; }
+    @keyframes hit { 25% { transform: translateX(12px); filter: brightness(2); } 50% { transform: translateX(-12px); } }
+    @keyframes attack { 50% { transform: translateX(26px) scale(1.05); } }
+    @keyframes charge { 35% { filter: brightness(1.8) saturate(1.7); transform: scale(1.12); } 70% { filter: brightness(1.25); } }
+    @keyframes morph { 0%, 100% { opacity: 1; filter: none; } 20%, 62% { opacity: .25; filter: brightness(2.2) hue-rotate(110deg) saturate(2); } 42% { opacity: .9; filter: brightness(3) contrast(1.4); } }
+    @keyframes faint { to { opacity: 0; transform: translateY(34px) scale(.8); } }
+    .impact {
+      position: absolute;
+      z-index: 4;
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      pointer-events: none;
+      background: radial-gradient(circle, rgba(255,255,255,.98), rgba(243,211,91,.9) 28%, rgba(217,66,66,.72) 44%, transparent 65%);
+      animation: burst .42s ease forwards;
+    }
+    .impact.p1-fx { left: 20%; bottom: 135px; }
+    .impact.p2-fx { right: 20%; top: 155px; }
+    @keyframes burst { from { opacity: .95; transform: scale(.25); } to { opacity: 0; transform: scale(1.65); } }
+    .battle-bottom {
+      display: grid;
+      grid-template-columns: 1.1fr 1fr;
+      gap: 12px;
+    }
+    .dialog { padding: 14px; min-height: 155px; font-size: 18px; font-size: clamp(16px, 2vw, 22px); line-height: 1.45; }
+    .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .move-btn, .switch-btn {
+      min-height: 62px;
+      padding: 8px;
+      border: 4px solid var(--dark);
+      background: #fffde1;
+      color: var(--ink);
+      text-align: left;
+      cursor: pointer;
+      box-shadow: 4px 4px 0 var(--line);
+    }
+    .move-btn:hover:not(:disabled), .switch-btn:hover:not(:disabled) { transform: translateY(-2px); background: #fff7c1; }
+    .move-btn:disabled, .switch-btn:disabled { opacity: .45; cursor: not-allowed; }
+    .move-btn.effect-strong { background: #d8ffd9; }
+    .move-btn.effect-weak { background: #fff1c4; }
+    .move-btn.effect-zero { background: #ffd2d2; }
+    .move-name { display: block; font-weight: 950; text-transform: uppercase; }
+    .move-meta { display: flex; gap: 6px; font-size: 12px; margin-top: 4px; align-items: center; }
+    .effect-good { color: #1f8c3d; font-weight: 950; }
+    .effect-bad { color: #b84a20; font-weight: 950; }
+    .effect-none { color: #8b1f33; font-weight: 950; }
+    .bench { padding: 10px; display: grid; gap: 8px; }
+    .bench-title { font-weight: 950; text-transform: uppercase; }
+    .bench-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .switch-btn.active-mon { background: #dbe7b6; opacity: .75; }
+    .switch-btn.ko { background: #e3b4b4; text-decoration: line-through; }
+    .turn-p1 .p1 .status { outline: 5px solid var(--red); }
+    .turn-p2 .p2 .status { outline: 5px solid var(--blue); }
+    body.in-battle {
+      overflow: hidden;
+    }
+    body.in-battle .shell {
+      height: 100vh;
+      min-height: 0;
+      grid-template-rows: auto 1fr;
+    }
+    body.in-battle .screen {
+      overflow: hidden;
+      min-height: 0;
+    }
+    body.in-battle .battle {
+      height: 100%;
+      min-height: 0;
+      grid-template-rows: auto auto minmax(240px, 1fr) auto;
+    }
+    body.in-battle .arena {
+      min-height: 0;
+    }
+    body.in-battle .battle-bottom {
+      min-height: 0;
+      grid-template-columns: minmax(180px, .85fr) minmax(300px, 1.15fr) minmax(210px, .85fr);
+    }
+    body.in-battle .dialog {
+      min-height: 0;
+    }
+    @media (max-width: 860px) {
+      .topbar { align-items: flex-start; flex-direction: column; }
+      .setup {
+        grid-template-columns: 1fr;
+        grid-template-areas:
+          "head"
+          "teams"
+          "dex";
+      }
+      .teams, .battle-bottom { grid-template-columns: 1fr; }
+      .shell { height: auto; min-height: 100vh; }
+      .screen { overflow: visible; }
+      .setup, .battle { min-height: 100vh; height: auto; }
+      .arena { min-height: 520px; }
+      .combatant { width: 48%; }
+      .p1 { left: 2%; bottom: 14px; }
+      .p2 { right: 2%; top: 18px; }
+      .sprite { width: 132px; height: 132px; }
+      .dex-toolbar { grid-template-columns: 1fr; }
+      .dex-grid { max-height: 430px; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); }
+      .actions { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 860px) {
+      body.in-battle .topbar { display: none; }
+      body.in-battle .shell { height: 100vh; min-height: 0; grid-template-rows: 1fr; }
+      body.in-battle .screen { overflow: hidden; }
+      body.in-battle .battle {
+        height: 100%;
+        min-height: 0;
+        grid-template-rows: auto auto minmax(230px, 1fr) minmax(220px, auto);
+        gap: 8px;
+      }
+      body.in-battle .arena { min-height: 230px; }
+      body.in-battle .battle-bottom {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: 8px;
+      }
+      body.in-battle .dialog {
+        grid-column: 1 / -1;
+        min-height: 54px;
+        padding: 8px;
+        font-size: 14px;
+        line-height: 1.25;
+      }
+      body.in-battle .actions { grid-template-columns: 1fr; gap: 5px; }
+      body.in-battle .bench { padding: 6px; gap: 5px; }
+      body.in-battle .bench-grid { grid-template-columns: 1fr; gap: 5px; }
+      body.in-battle .move-btn,
+      body.in-battle .switch-btn {
+        min-height: 37px;
+        padding: 5px;
+        border-width: 3px;
+        box-shadow: 2px 2px 0 var(--line);
+        font-size: 11px;
+      }
+      body.in-battle .move-meta { font-size: 9px; gap: 3px; margin-top: 2px; }
+      body.in-battle .bench-title { font-size: 11px; }
+    }
+    @media (max-width: 560px) {
+      .shell { padding: 4px; gap: 8px; }
+      .topbar, .setup-head, .battle-head { border-width: 3px; border-radius: 12px; }
+      .screen { border-width: 4px; border-radius: 16px; }
+      .setup, .battle { padding: 8px; gap: 8px; }
+      .player-pick, .setup-head > div { display: grid; grid-template-columns: 1fr; width: 100%; }
+      .dex-grid { grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 6px; }
+      .mon-card { min-height: 128px; padding: 6px; }
+      .mon-card img { width: 58px; height: 58px; }
+      .variant-actions { grid-template-columns: 1fr; }
+      .arena { min-height: 480px; }
+      .combatant { width: 58%; }
+      .status-row, .move-meta { flex-wrap: wrap; }
+      .bench-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 560px) {
+      body.in-battle .battle { padding: 5px; gap: 5px; grid-template-rows: auto auto minmax(210px, 1fr) minmax(205px, auto); }
+      body.in-battle .battle-head,
+      body.in-battle .turn-help { padding: 5px; gap: 5px; font-size: 11px; }
+      body.in-battle .battle-head .primary { min-height: 32px; padding: 4px 7px; border-width: 3px; box-shadow: 2px 2px 0 var(--line); }
+      body.in-battle .turn-chip { padding: 4px 7px; border-width: 2px; }
+      body.in-battle .hint { font-size: 10px; }
+      body.in-battle .arena { min-height: 210px; border-width: 3px; }
+      body.in-battle .arena::after { height: 84px; border-width: 3px; box-shadow: inset 0 0 0 6px rgba(185, 44, 44, .18), 0 0 22px rgba(255,255,255,.2); }
+      body.in-battle .combatant { width: 54%; gap: 3px; }
+      body.in-battle .p1 { left: 1%; bottom: 5px; }
+      body.in-battle .p2 { right: 1%; top: 5px; }
+      body.in-battle .status { padding: 4px; border-width: 3px; box-shadow: 2px 2px 0 var(--line); font-size: 10px; }
+      body.in-battle .status-flags { min-height: 13px; margin-top: 3px; gap: 2px; }
+      body.in-battle .flag { padding: 1px 3px; border-width: 1px; font-size: 8px; }
+      body.in-battle .hpbar { height: 11px; margin-top: 3px; border-width: 2px; }
+      body.in-battle .sprite-wrap { min-height: 78px; }
+      body.in-battle .sprite-wrap::after { width: 86px; height: 18px; bottom: 1px; }
+      body.in-battle .p2 .sprite-wrap::after { top: 56px; }
+      body.in-battle .sprite { width: 78px; height: 78px; }
+      body.in-battle .dialog { min-height: 42px; padding: 6px; font-size: 12px; }
+      body.in-battle .move-btn,
+      body.in-battle .switch-btn { min-height: 32px; padding: 4px; font-size: 10px; }
+      body.in-battle .move-meta { font-size: 8px; }
+      body.in-battle .type { padding: 1px 3px; font-size: 8px; }
+    }
+    @media (max-height: 700px) {
+      body.in-battle .battle { grid-template-rows: auto auto minmax(170px, 1fr) minmax(185px, auto); gap: 4px; padding: 4px; }
+      body.in-battle .battle-head,
+      body.in-battle .turn-help { padding: 4px; }
+      body.in-battle .arena { min-height: 170px; }
+      body.in-battle .sprite-wrap { min-height: 58px; }
+      body.in-battle .sprite { width: 62px; height: 62px; }
+      body.in-battle .p2 .sprite-wrap::after { top: 44px; }
+      body.in-battle .dialog { min-height: 34px; }
+      body.in-battle .move-btn,
+      body.in-battle .switch-btn { min-height: 28px; padding: 3px; }
+    }
+    @media (min-width: 1601px) {
+      .shell { padding: 16px; }
+      .dex-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+      .arena { min-height: 460px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <div>
+        <h1>Pixel Mon Battle</h1>
+        <div>Combat local 2 joueurs - equipe de 3 - style Nintendo DS</div>
+      </div>
+      <span class="badge" id="phaseBadge">Selection des equipes</span>
+    </header>
+
+    <section class="screen">
+      <div class="setup" id="setup">
+        <div class="setup-head">
+          <strong>Choisis 3 Pokémon pour chaque joueur.</strong>
+          <div>
+            <button class="pick-btn active" data-mode="duo" id="modeDuo">2 joueurs</button>
+            <button class="pick-btn" data-mode="solo" id="modeSolo">Solo vs ordinateur</button>
+            <button class="primary" id="randomTeams">Equipes aleatoires</button>
+            <button class="primary" id="toggleShiny">Apercu: normal</button>
+            <button class="primary" id="startBattle" disabled>Commencer le combat</button>
+          </div>
+        </div>
+
+        <div class="teams">
+          <div class="team-box">
+            <div class="team-title"><h2>Youssef</h2><span class="count-badge" id="count1">0/3</span></div>
+            <div class="team-list" id="team1"></div>
+            <div class="team-actions"><button class="primary danger" id="clear1">Vider J1</button></div>
+          </div>
+          <div class="team-box">
+            <div class="team-title"><h2>Younes</h2><span class="count-badge" id="count2">0/3</span></div>
+            <div class="team-list" id="team2"></div>
+            <div class="team-actions"><button class="primary danger" id="clear2">Vider J2</button></div>
+          </div>
+        </div>
+
+        <div class="dex-box">
+          <h2>Pokédex combat <small id="dexCount">151 Pokémon</small></h2>
+          <div class="setup-note" id="setupNote">Clique un Pokémon pour l'ajouter à Youssef.</div>
+          <div class="player-pick" aria-label="Choix du joueur a remplir">
+            <button class="pick-btn active" data-player="1" id="pickP1">Ajouter a Youssef</button>
+            <button class="pick-btn" data-player="2" id="pickP2">Ajouter a Younes</button>
+          </div>
+          <div class="dex-toolbar">
+            <input id="search" type="search" placeholder="Chercher un Pokémon">
+            <select id="typeFilter"><option value="all">Tous types</option></select>
+            <select id="targetPlayer"><option value="1">Youssef</option><option value="2">Younes</option></select>
+          </div>
+          <div class="dex-grid" id="dex"></div>
+        </div>
+      </div>
+
+      <div class="battle hidden" id="battle">
+        <div class="battle-head">
+          <strong id="turnLabel">Tour de Youssef</strong>
+          <button class="primary danger" id="backSetup">Refaire les equipes</button>
+        </div>
+
+        <div class="turn-help">
+          <span class="turn-chip" id="turnChip">J1</span>
+          <span id="turnHelpText">Choisis une attaque ou change de Pokémon.</span>
+          <span class="hint" id="matchupHint">EFF x1 = normal</span>
+        </div>
+
+        <div class="arena" id="arena">
+          <div class="combatant p2">
+            <div class="status"><div class="status-row"><span id="p2Name">-</span><span id="p2HpText">0/0</span></div><div class="hpbar"><div class="hpfill" id="p2Hp"></div></div><div class="types" id="p2Types"></div><div class="status-flags" id="p2Flags"></div></div>
+            <div class="sprite-wrap"><img class="sprite" id="p2Sprite" alt="Pokemon joueur 2"></div>
+          </div>
+          <div class="combatant p1">
+            <div class="sprite-wrap"><img class="sprite" id="p1Sprite" alt="Pokemon joueur 1"></div>
+            <div class="status"><div class="status-row"><span id="p1Name">-</span><span id="p1HpText">0/0</span></div><div class="hpbar"><div class="hpfill" id="p1Hp"></div></div><div class="types" id="p1Types"></div><div class="status-flags" id="p1Flags"></div></div>
+          </div>
+        </div>
+
+        <div class="battle-bottom">
+          <div class="dialog" id="dialog">Que doit faire ton Pokémon ?</div>
+          <div class="battle-panel">
+            <div class="actions" id="actions"></div>
+          </div>
+          <div class="bench">
+            <div class="bench-title" id="benchTitle">Changer de Pokémon</div>
+            <div class="bench-grid" id="bench"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const pokemon = [
+      ['bulbasaur',1,['grass','poison'],45,49,49,45], ['ivysaur',2,['grass','poison'],60,62,63,60], ['venusaur',3,['grass','poison'],80,82,83,80],
+      ['charmander',4,['fire'],39,52,43,65], ['charmeleon',5,['fire'],58,64,58,80], ['charizard',6,['fire','flying'],78,84,78,100],
+      ['squirtle',7,['water'],44,48,65,43], ['wartortle',8,['water'],59,63,80,58], ['blastoise',9,['water'],79,83,100,78],
+      ['caterpie',10,['bug'],45,30,35,45], ['butterfree',12,['bug','flying'],60,45,50,70], ['weedle',13,['bug','poison'],40,35,30,50],
+      ['beedrill',15,['bug','poison'],65,90,40,75], ['pidgey',16,['normal','flying'],40,45,40,56], ['pidgeot',18,['normal','flying'],83,80,75,101],
+      ['rattata',19,['normal'],30,56,35,72], ['raticate',20,['normal'],55,81,60,97], ['pikachu',25,['electric'],35,55,40,90],
+      ['raichu',26,['electric'],60,90,55,110], ['sandshrew',27,['ground'],50,75,85,40], ['sandslash',28,['ground'],75,100,110,65],
+      ['nidoran-f',29,['poison'],55,47,52,41], ['nidoqueen',31,['poison','ground'],90,92,87,76], ['nidoran-m',32,['poison'],46,57,40,50],
+      ['nidoking',34,['poison','ground'],81,102,77,85], ['clefairy',35,['fairy'],70,45,48,35], ['clefable',36,['fairy'],95,70,73,60],
+      ['vulpix',37,['fire'],38,41,40,65], ['ninetales',38,['fire'],73,76,75,100], ['jigglypuff',39,['normal','fairy'],115,45,20,20],
+      ['wigglytuff',40,['normal','fairy'],140,70,45,45], ['zubat',41,['poison','flying'],40,45,35,55], ['golbat',42,['poison','flying'],75,80,70,90],
+      ['oddish',43,['grass','poison'],45,50,55,30], ['vileplume',45,['grass','poison'],75,80,85,50], ['paras',46,['bug','grass'],35,70,55,25],
+      ['venomoth',49,['bug','poison'],70,65,60,90], ['diglett',50,['ground'],10,55,25,95], ['dugtrio',51,['ground'],35,100,50,120],
+      ['meowth',52,['normal'],40,45,35,90], ['persian',53,['normal'],65,70,60,115], ['psyduck',54,['water'],50,52,48,55],
+      ['golduck',55,['water'],80,82,78,85], ['mankey',56,['fighting'],40,80,35,70], ['primeape',57,['fighting'],65,105,60,95],
+      ['growlithe',58,['fire'],55,70,45,60], ['arcanine',59,['fire'],90,110,80,95], ['poliwag',60,['water'],40,50,40,90],
+      ['poliwrath',62,['water','fighting'],90,95,95,70], ['abra',63,['psychic'],25,20,15,90], ['alakazam',65,['psychic'],55,50,45,120],
+      ['machop',66,['fighting'],70,80,50,35], ['machamp',68,['fighting'],90,130,80,55], ['bellsprout',69,['grass','poison'],50,75,35,40],
+      ['victreebel',71,['grass','poison'],80,105,65,70], ['tentacool',72,['water','poison'],40,40,35,70], ['tentacruel',73,['water','poison'],80,70,65,100],
+      ['geodude',74,['rock','ground'],40,80,100,20], ['golem',76,['rock','ground'],80,120,130,45], ['ponyta',77,['fire'],50,85,55,90],
+      ['rapidash',78,['fire'],65,100,70,105], ['slowpoke',79,['water','psychic'],90,65,65,15], ['slowbro',80,['water','psychic'],95,75,110,30],
+      ['magnemite',81,['electric','steel'],25,35,70,45], ['magneton',82,['electric','steel'],50,60,95,70], ['farfetchd',83,['normal','flying'],52,90,55,60],
+      ['doduo',84,['normal','flying'],35,85,45,75], ['dodrio',85,['normal','flying'],60,110,70,110], ['seel',86,['water'],65,45,55,45],
+      ['dewgong',87,['water','ice'],90,70,80,70], ['grimer',88,['poison'],80,80,50,25], ['muk',89,['poison'],105,105,75,50],
+      ['shellder',90,['water'],30,65,100,40], ['cloyster',91,['water','ice'],50,95,180,70], ['gastly',92,['ghost','poison'],30,35,30,80],
+      ['haunter',93,['ghost','poison'],45,50,45,95], ['gengar',94,['ghost','poison'],60,65,60,110], ['onix',95,['rock','ground'],35,45,160,70],
+      ['drowzee',96,['psychic'],60,48,45,42], ['hypno',97,['psychic'],85,73,70,67], ['krabby',98,['water'],30,105,90,50],
+      ['kingler',99,['water'],55,130,115,75], ['voltorb',100,['electric'],40,30,50,100], ['electrode',101,['electric'],60,50,70,150],
+      ['exeggcute',102,['grass','psychic'],60,40,80,40], ['exeggutor',103,['grass','psychic'],95,95,85,55], ['cubone',104,['ground'],50,50,95,35],
+      ['marowak',105,['ground'],60,80,110,45], ['hitmonlee',106,['fighting'],50,120,53,87], ['hitmonchan',107,['fighting'],50,105,79,76],
+      ['lickitung',108,['normal'],90,55,75,30], ['koffing',109,['poison'],40,65,95,35], ['weezing',110,['poison'],65,90,120,60],
+      ['rhyhorn',111,['ground','rock'],80,85,95,25], ['rhydon',112,['ground','rock'],105,130,120,40], ['chansey',113,['normal'],250,5,5,50],
+      ['tangela',114,['grass'],65,55,115,60], ['kangaskhan',115,['normal'],105,95,80,90], ['horsea',116,['water'],30,40,70,60],
+      ['seadra',117,['water'],55,65,95,85], ['goldeen',118,['water'],45,67,60,63], ['seaking',119,['water'],80,92,65,68],
+      ['staryu',120,['water'],30,45,55,85], ['starmie',121,['water','psychic'],60,75,85,115], ['mr-mime',122,['psychic','fairy'],40,45,65,90],
+      ['scyther',123,['bug','flying'],70,110,80,105], ['jynx',124,['ice','psychic'],65,50,35,95], ['electabuzz',125,['electric'],65,83,57,105],
+      ['magmar',126,['fire'],65,95,57,93], ['pinsir',127,['bug'],65,125,100,85], ['tauros',128,['normal'],75,100,95,110],
+      ['magikarp',129,['water'],20,10,55,80], ['gyarados',130,['water','flying'],95,125,79,81], ['lapras',131,['water','ice'],130,85,80,60],
+      ['ditto',132,['normal'],48,48,48,48], ['eevee',133,['normal'],55,55,50,55], ['vaporeon',134,['water'],130,65,60,65],
+      ['jolteon',135,['electric'],65,65,60,130], ['flareon',136,['fire'],65,130,60,65], ['porygon',137,['normal'],65,60,70,40],
+      ['omastar',139,['rock','water'],70,60,125,55], ['kabutops',141,['rock','water'],60,115,105,80], ['aerodactyl',142,['rock','flying'],80,105,65,130],
+      ['snorlax',143,['normal'],160,110,65,30], ['articuno',144,['ice','flying'],90,85,100,85], ['zapdos',145,['electric','flying'],90,90,85,100],
+      ['moltres',146,['fire','flying'],90,100,90,90], ['dragonite',149,['dragon','flying'],91,134,95,80], ['mewtwo',150,['psychic'],106,110,90,130], ['mew',151,['psychic'],100,100,100,100]
+    ].map(([name,id,types,hp,atk,def,spd]) => ({ key: `p${id}`, name, id, spriteId: id, types, hp, atk, def, spd }));
+
+    pokemon.push(...[
+      ['metapod',11,['bug'],50,20,55,30], ['kakuna',14,['bug','poison'],45,25,50,35], ['pidgeotto',17,['normal','flying'],63,60,55,71], ['spearow',21,['normal','flying'],40,60,30,70], ['fearow',22,['normal','flying'],65,90,65,100], ['ekans',23,['poison'],35,60,44,55], ['arbok',24,['poison'],60,95,69,80],
+      ['nidorina',30,['poison'],70,62,67,56], ['nidorino',33,['poison'],61,72,57,65], ['gloom',44,['grass','poison'],60,65,70,40], ['parasect',47,['bug','grass'],60,95,80,30], ['venonat',48,['bug','poison'],60,55,50,45],
+      ['poliwhirl',61,['water'],65,65,65,90], ['kadabra',64,['psychic'],40,35,30,105], ['machoke',67,['fighting'],80,100,70,45], ['weepinbell',70,['grass','poison'],65,90,50,55], ['graveler',75,['rock','ground'],55,95,115,35],
+      ['omanyte',138,['rock','water'],35,40,100,35], ['kabuto',140,['rock','water'],30,80,90,55], ['dratini',147,['dragon'],41,64,45,50], ['dragonair',148,['dragon'],61,84,65,70]
+    ].map(([name,id,types,hp,atk,def,spd]) => ({ key: `p${id}`, name, id, spriteId: id, types, hp, atk, def, spd })));
+    pokemon.sort((a, b) => a.id - b.id);
+
+    pokemon.push(...[
+      ['mega-venusaur',10033,3,['grass','poison'],80,100,123,80], ['mega-charizard-x',10034,6,['fire','dragon'],78,130,111,100], ['mega-charizard-y',10035,6,['fire','flying'],78,104,78,100], ['mega-blastoise',10036,9,['water'],79,103,120,78],
+      ['mega-beedrill',10090,15,['bug','poison'],65,150,40,145], ['mega-pidgeot',10073,18,['normal','flying'],83,80,80,121], ['mega-alakazam',10037,65,['psychic'],55,50,65,150], ['mega-slowbro',10071,80,['water','psychic'],95,75,180,30],
+      ['mega-gengar',10038,94,['ghost','poison'],60,65,80,130], ['mega-kangaskhan',10039,115,['normal'],105,125,100,100], ['mega-pinsir',10040,127,['bug','flying'],65,155,120,105], ['mega-gyarados',10041,130,['water','dark'],95,155,109,81],
+      ['mega-aerodactyl',10042,142,['rock','flying'],80,135,85,150], ['mega-mewtwo-x',10043,150,['psychic','fighting'],106,190,100,130], ['mega-mewtwo-y',10044,150,['psychic'],106,150,70,140],
+      ['mega-lopunny',10088,428,['normal','fighting'],65,136,94,135], ['mega-garchomp',10058,445,['dragon','ground'],108,170,115,92], ['mega-lucario',10059,448,['fighting','steel'],70,145,88,112], ['mega-abomasnow',10060,460,['grass','ice'],90,132,105,30], ['mega-gallade',10068,475,['psychic','fighting'],68,165,95,110]
+    ].map(([name,spriteId,id,types,hp,atk,def,spd]) => ({ key: `mega-${spriteId}`, name, id, spriteId, types, hp, atk, def, spd, mega: true })));
+    pokemon.sort((a, b) => (a.id - b.id) || Number(Boolean(a.mega)) - Number(Boolean(b.mega)) || a.name.localeCompare(b.name));
+
+    const typeChart = {
+      normal: { rock: .5, steel: .5, ghost: 0 },
+      fire: { grass: 2, ice: 2, bug: 2, steel: 2, water: .5, fire: .5, rock: .5, dragon: .5 },
+      water: { fire: 2, ground: 2, rock: 2, water: .5, grass: .5, dragon: .5 },
+      grass: { water: 2, ground: 2, rock: 2, fire: .5, grass: .5, poison: .5, flying: .5, bug: .5, dragon: .5, steel: .5 },
+      electric: { water: 2, flying: 2, electric: .5, grass: .5, dragon: .5, ground: 0 },
+      ice: { grass: 2, ground: 2, flying: 2, dragon: 2, fire: .5, water: .5, ice: .5, steel: .5 },
+      fighting: { normal: 2, ice: 2, rock: 2, dark: 2, steel: 2, poison: .5, flying: .5, psychic: .5, bug: .5, fairy: .5, ghost: 0 },
+      poison: { grass: 2, fairy: 2, poison: .5, ground: .5, rock: .5, ghost: .5, steel: 0 },
+      ground: { fire: 2, electric: 2, poison: 2, rock: 2, steel: 2, grass: .5, bug: .5, flying: 0 },
+      flying: { grass: 2, fighting: 2, bug: 2, electric: .5, rock: .5, steel: .5 },
+      psychic: { fighting: 2, poison: 2, psychic: .5, steel: .5, dark: 0 },
+      bug: { grass: 2, psychic: 2, dark: 2, fire: .5, fighting: .5, poison: .5, flying: .5, ghost: .5, steel: .5, fairy: .5 },
+      rock: { fire: 2, ice: 2, flying: 2, bug: 2, fighting: .5, ground: .5, steel: .5 },
+      ghost: { psychic: 2, ghost: 2, dark: .5, normal: 0 },
+      dragon: { dragon: 2, steel: .5, fairy: 0 },
+      dark: { psychic: 2, ghost: 2, fighting: .5, dark: .5, fairy: .5 },
+      steel: { ice: 2, rock: 2, fairy: 2, fire: .5, water: .5, electric: .5, steel: .5 },
+      fairy: { fighting: 2, dragon: 2, dark: 2, fire: .5, poison: .5, steel: .5 }
+    };
+
+    const moveNames = {
+      normal: ['Charge', 'Coup Rapide'], fire: ['Flammeche', 'Roue de Feu'], water: ['Pistolet a O', 'Aqua-Jet'], grass: ['Fouet Lianes', 'Tranch Herbe'], electric: ['Eclair', 'Etincelle'], ice: ['Vent Glace', 'Laser Glace'], fighting: ['Balayage', 'Poing Karaté'], poison: ['Dard-Venin', 'Bombe Beurk'], ground: ['Jet de Sable', 'Seisme'], flying: ['Tornade', 'Cru-Aile'], psychic: ['Choc Mental', 'Psyko'], bug: ['Piqure', 'Taillade'], rock: ['Jet-Pierres', 'Eboulement'], ghost: ['Lechouille', 'Ball Ombre'], dragon: ['Draco-Souffle', 'Colere'], dark: ['Morsure', 'Feinte'], steel: ['Griffe Acier', 'Tete de Fer'], fairy: ['Vent Feerique', 'Eclat Magique']
+    };
+
+    const els = {
+      setup: document.querySelector('#setup'), battle: document.querySelector('#battle'), dex: document.querySelector('#dex'), team1: document.querySelector('#team1'), team2: document.querySelector('#team2'), dexCount: document.querySelector('#dexCount'), setupNote: document.querySelector('#setupNote'), count1: document.querySelector('#count1'), count2: document.querySelector('#count2'),
+      search: document.querySelector('#search'), typeFilter: document.querySelector('#typeFilter'), targetPlayer: document.querySelector('#targetPlayer'), pickP1: document.querySelector('#pickP1'), pickP2: document.querySelector('#pickP2'), modeDuo: document.querySelector('#modeDuo'), modeSolo: document.querySelector('#modeSolo'), startBattle: document.querySelector('#startBattle'), randomTeams: document.querySelector('#randomTeams'), toggleShiny: document.querySelector('#toggleShiny'),
+      clear1: document.querySelector('#clear1'), clear2: document.querySelector('#clear2'), phaseBadge: document.querySelector('#phaseBadge'), turnLabel: document.querySelector('#turnLabel'), turnChip: document.querySelector('#turnChip'), turnHelpText: document.querySelector('#turnHelpText'), matchupHint: document.querySelector('#matchupHint'), dialog: document.querySelector('#dialog'), actions: document.querySelector('#actions'), bench: document.querySelector('#bench'), benchTitle: document.querySelector('#benchTitle'), backSetup: document.querySelector('#backSetup'),
+      p1Name: document.querySelector('#p1Name'), p2Name: document.querySelector('#p2Name'), p1HpText: document.querySelector('#p1HpText'), p2HpText: document.querySelector('#p2HpText'), p1Hp: document.querySelector('#p1Hp'), p2Hp: document.querySelector('#p2Hp'), p1Types: document.querySelector('#p1Types'), p2Types: document.querySelector('#p2Types'), p1Flags: document.querySelector('#p1Flags'), p2Flags: document.querySelector('#p2Flags'), p1Sprite: document.querySelector('#p1Sprite'), p2Sprite: document.querySelector('#p2Sprite'), arena: document.querySelector('#arena')
+    };
+
+    let selected = { 1: [], 2: [] };
+    let state = null;
+    let gameMode = 'duo';
+    let nextShiny = false;
+    let loadingExtra = false;
+    let frenchNameCache = new Map();
+
+    init();
+
+    function init() {
+      [...new Set(pokemon.flatMap(p => p.types))].sort().forEach(type => {
+        const option = document.createElement('option');
+        option.value = type;
+        option.textContent = type.toUpperCase();
+        els.typeFilter.appendChild(option);
+      });
+      renderDex();
+      renderTeams();
+      els.search.addEventListener('input', renderDex);
+      els.typeFilter.addEventListener('change', renderDex);
+      els.dex.addEventListener('click', handleDexClick);
+      els.targetPlayer.addEventListener('change', () => setTargetPlayer(Number(els.targetPlayer.value)));
+      els.pickP1.addEventListener('click', () => setTargetPlayer(1));
+      els.pickP2.addEventListener('click', () => setTargetPlayer(2));
+      els.modeDuo.addEventListener('click', () => setGameMode('duo'));
+      els.modeSolo.addEventListener('click', () => setGameMode('solo'));
+      els.startBattle.addEventListener('click', beginBattle);
+      els.randomTeams.addEventListener('click', randomizeTeams);
+      els.toggleShiny.addEventListener('click', toggleShinyMode);
+      els.clear1.addEventListener('click', () => clearTeam(1));
+      els.clear2.addEventListener('click', () => clearTeam(2));
+      els.backSetup.addEventListener('click', backToSetup);
+      loadExtraGenerations();
+      loadFrenchNames();
+    }
+
+    async function loadFrenchNames() {
+      const ids = Array.from({ length: 493 }, (_, index) => index + 1);
+      const results = await Promise.allSettled(ids.map(async id => {
+        const response = await fetch(`https://pokeapi.co/api/v2/pokemon-species/${id}`);
+        const data = await response.json();
+        const fr = data.names.find(entry => entry.language.name === 'fr');
+        return { id, nameFr: fr ? fr.name : null };
+      }));
+      frenchNameCache = new Map(results.filter(result => result.status === 'fulfilled' && result.value.nameFr).map(result => [result.value.id, result.value.nameFr]));
+      applyFrenchNames();
+      renderDex();
+      renderTeams();
+      if (state) updateBattle();
+    }
+
+    function applyFrenchNames() {
+      pokemon.forEach(mon => {
+        const baseName = frenchNameCache.get(mon.id);
+        if (!baseName) return;
+        mon.nameFr = mon.mega ? megaFrenchName(mon.name, baseName) : baseName;
+      });
+    }
+
+    function megaFrenchName(name, baseName) {
+      if (name.endsWith('-x')) return `Méga-${baseName} X`;
+      if (name.endsWith('-y')) return `Méga-${baseName} Y`;
+      return `Méga-${baseName}`;
+    }
+
+    async function loadExtraGenerations() {
+      if (loadingExtra) return;
+      loadingExtra = true;
+      els.dexCount.textContent = 'chargement Gen 2/3/4...';
+      try {
+        const ids = Array.from({ length: 342 }, (_, index) => index + 152);
+        const results = await Promise.allSettled(ids.map(async (id) => {
+          const response = await fetch(`https://pokeapi.co/api/v2/pokemon/${id}`);
+          const data = await response.json();
+          return {
+            key: `p${data.id}`,
+            name: data.name,
+            id: data.id,
+            spriteId: data.id,
+            types: data.types.map(entry => entry.type.name),
+            hp: stat(data, 'hp'),
+            atk: stat(data, 'attack'),
+            def: stat(data, 'defense'),
+            spd: stat(data, 'speed')
+          };
+        }));
+        const loaded = results.filter(result => result.status === 'fulfilled').map(result => result.value);
+        const existing = new Set(pokemon.map(mon => mon.key));
+        pokemon.push(...loaded.filter(mon => !existing.has(mon.key)));
+        pokemon.sort((a, b) => (a.id - b.id) || Number(Boolean(a.mega)) - Number(Boolean(b.mega)) || a.name.localeCompare(b.name));
+        loadingExtra = false;
+        applyFrenchNames();
+        refreshTypeFilter();
+        renderDex();
+      } catch (error) {
+        loadingExtra = false;
+        els.dexCount.textContent = `${pokemon.length} Pokémon/formes - Gen 2/3/4 non chargee`;
+        console.warn('Impossible de charger Gen 2/3/4', error);
+        return;
+      }
+      els.dexCount.textContent = `${pokemon.length} Pokémon/formes`;
+    }
+
+    function stat(data, name) {
+      return data.stats.find(entry => entry.stat.name === name).base_stat;
+    }
+
+    function refreshTypeFilter() {
+      const current = els.typeFilter.value;
+      els.typeFilter.innerHTML = '<option value="all">Tous types</option>';
+      [...new Set(pokemon.flatMap(p => p.types))].sort().forEach(type => {
+        const option = document.createElement('option');
+        option.value = type;
+        option.textContent = type.toUpperCase();
+        els.typeFilter.appendChild(option);
+      });
+      els.typeFilter.value = [...els.typeFilter.options].some(option => option.value === current) ? current : 'all';
+    }
+
+    function toggleShinyMode() {
+      nextShiny = !nextShiny;
+      els.toggleShiny.textContent = `Apercu: ${nextShiny ? 'shiny' : 'normal'}`;
+      renderDex();
+    }
+
+    function setTargetPlayer(player, silent = false) {
+      if (gameMode === 'solo' && player === 2) {
+        note('En solo, choisis seulement ton equipe. L ordinateur remplira son equipe au lancement.');
+        player = 1;
+      }
+      els.targetPlayer.value = String(player);
+      els.pickP1.classList.toggle('active', player === 1);
+      els.pickP2.classList.toggle('active', player === 2);
+      if (!silent) note(`Clique un Pokémon pour l'ajouter à ${playerName(player)}.`);
+      renderDex();
+    }
+
+    function setGameMode(mode) {
+      gameMode = mode;
+      els.modeDuo.classList.toggle('active', mode === 'duo');
+      els.modeSolo.classList.toggle('active', mode === 'solo');
+      els.pickP2.disabled = mode === 'solo';
+      els.targetPlayer.querySelector('option[value="2"]').disabled = mode === 'solo';
+      if (mode === 'solo') {
+        selected[2] = [];
+        setTargetPlayer(1, true);
+        note('Mode solo: choisis tes 3 Pokémon, puis l ordinateur prendra une equipe aleatoire.');
+      } else {
+        note('Mode 2 joueurs: choisis 3 Pokémon pour chaque joueur.');
+      }
+      renderTeams();
+      renderDex();
+    }
+
+    function note(text) { els.setupNote.textContent = text; }
+
+    function renderDex() {
+      const term = els.search.value.trim().toLowerCase();
+      const type = els.typeFilter.value;
+      const target = Number(els.targetPlayer.value);
+      els.dex.innerHTML = '';
+      els.dexCount.textContent = `${pokemon.length} Pokémon/formes${loadingExtra && pokemon.length < 493 ? ' - chargement...' : ''}`;
+      pokemon.filter(p => (!term || p.name.includes(term) || (p.nameFr && p.nameFr.toLowerCase().includes(term))) && (type === 'all' || p.types.includes(type))).forEach(p => {
+        const card = document.createElement('div');
+        const normalKey = variantKey(p.key, false);
+        const shinyKey = variantKey(p.key, true);
+        const pickedP1 = selected[1].some(entry => entry.variant === normalKey || entry.variant === shinyKey);
+        const pickedP2 = selected[2].some(entry => entry.variant === normalKey || entry.variant === shinyKey);
+        const normalClass = `${selected[1].some(entry => entry.variant === normalKey) ? 'picked-p1' : ''} ${selected[2].some(entry => entry.variant === normalKey) ? 'picked-p2' : ''}`;
+        const shinyClass = `${selected[1].some(entry => entry.variant === shinyKey) ? 'picked-p1' : ''} ${selected[2].some(entry => entry.variant === shinyKey) ? 'picked-p2' : ''}`;
+        card.className = `mon-card ${p.mega ? 'mega' : ''} ${nextShiny ? 'shiny' : ''} ${pickedP1 ? 'selected-p1' : ''} ${pickedP2 ? 'selected-p2' : ''} ${selected[target].length >= 3 ? 'full-team' : ''}`;
+        card.setAttribute('data-key', p.key);
+        card.setAttribute('data-shiny', String(nextShiny));
+        card.innerHTML = `<img src="${sprite(p, nextShiny)}" alt="${p.name}"><strong>${displayName(p.name)}${nextShiny ? ' ✦' : ''}</strong>${typeTags(p.types)}<span class="tagline">${p.mega ? 'MEGA' : 'GEN ' + generationOf(p.id)}</span><small>HP ${p.hp} ATK ${p.atk}</small><div class="variant-actions"><button class="variant-btn ${normalClass}" type="button" data-key="${p.key}" data-shiny="false">Normal</button><button class="variant-btn shiny-choice ${shinyClass}" type="button" data-key="${p.key}" data-shiny="true">Shiny</button></div>`;
+        els.dex.appendChild(card);
+      });
+    }
+
+    function handleDexClick(event) {
+      const button = closestByClass(event.target, 'variant-btn', els.dex);
+      const card = closestByClass(event.target, 'mon-card', els.dex);
+      const target = button || card;
+      if (!target) return;
+      const key = target.getAttribute('data-key');
+      if (!key) return;
+      addPokemon(Number(els.targetPlayer.value), key, target.getAttribute('data-shiny') === 'true');
+    }
+
+    function closestByClass(node, className, root) {
+      while (node && node !== root) {
+        if (node.classList && node.classList.contains(className)) return node;
+        node = node.parentNode;
+      }
+      return null;
+    }
+
+    function addPokemon(player, key, shiny) {
+      const variant = variantKey(key, shiny);
+      if (selected[player].some(entry => entry.variant === variant)) {
+        selected[player] = selected[player].filter(existing => existing.variant !== variant);
+        note(`Retire de l'equipe de ${playerName(player)}.`);
+      } else if (selected[player].length < 3) {
+        selected[player].push({ key, variant, shiny });
+        note(`${displayName(pokemonByKey(key).name)} ${shiny ? 'shiny ' : 'normal '}ajoute à ${playerName(player)}.`);
+      } else {
+        note(`Equipe de ${playerName(player)} pleine: retire un Pokémon ou vide l'equipe.`);
+      }
+      renderTeams();
+      renderDex();
+    }
+
+    function renderTeams() {
+      renderTeam(1, els.team1);
+      renderTeam(2, els.team2);
+      els.count1.textContent = `${selected[1].length}/3`;
+      els.count2.textContent = gameMode === 'solo' ? 'IA' : `${selected[2].length}/3`;
+      els.startBattle.disabled = selected[1].length !== 3 || (gameMode === 'duo' && selected[2].length !== 3);
+    }
+
+    function renderTeam(player, container) {
+      container.innerHTML = '';
+      for (let i = 0; i < 3; i++) {
+        const entry = selected[player][i];
+        const p = entry ? pokemonByKey(entry.key) : null;
+        const slot = document.createElement('div');
+        slot.className = 'team-slot';
+        slot.innerHTML = p ? `<img src="${sprite(p, entry.shiny)}" alt="${p.name}"><strong>${displayName(p.name)}${entry.shiny ? ' ✦' : ''}</strong>${typeTags(p.types)}${p.mega ? '<span class="tagline">MEGA</span>' : ''}` : `<strong>Slot ${i + 1}</strong> - vide`;
+        container.appendChild(slot);
+      }
+    }
+
+    function clearTeam(player) {
+      selected[player] = [];
+      note(`Equipe de ${playerName(player)} videe.`);
+      renderTeams();
+      renderDex();
+    }
+
+    function randomizeTeams() {
+      const keys = shuffle(pokemon.map(p => p.key));
+      selected[1] = keys.slice(0, 3).map(key => ({ key, shiny: Math.random() < .2 })).map(entry => ({ ...entry, variant: variantKey(entry.key, entry.shiny) }));
+      selected[2] = keys.slice(3, 6).map(key => ({ key, shiny: Math.random() < .2 })).map(entry => ({ ...entry, variant: variantKey(entry.key, entry.shiny) }));
+      note(gameMode === 'solo' ? 'Ton equipe et celle de l ordinateur sont pretes. Lance le combat !' : 'Equipes aleatoires pretes. Lance le combat !');
+      renderTeams();
+      renderDex();
+    }
+
+    function beginBattle() {
+      if (gameMode === 'solo' && selected[2].length !== 3) selected[2] = computerTeam();
+      state = {
+        teams: {
+          1: selected[1].map(createFighter),
+          2: selected[2].map(createFighter)
+        },
+        active: { 1: 0, 2: 0 },
+        turn: pokemonByKey(selected[1][0].key).spd >= pokemonByKey(selected[2][0].key).spd ? 1 : 2,
+        locked: false,
+        over: false,
+        round: 1,
+        mode: gameMode,
+        aiQueued: false
+      };
+      document.body.classList.add('in-battle');
+      els.setup.classList.add('hidden');
+      els.battle.classList.remove('hidden');
+      els.phaseBadge.textContent = 'Combat en cours';
+      updateBattle();
+      setDialog(`${playerName(state.turn)} commence grace a sa vitesse !`);
+      maybeRunComputerTurn();
+    }
+
+    function computerTeam() {
+      const humanKeys = new Set(selected[1].map(entry => entry.key));
+      return shuffle(pokemon.filter(mon => !humanKeys.has(mon.key)).map(mon => mon.key)).slice(0, 3).map(key => {
+        const shiny = Math.random() < .16;
+        return { key, shiny, variant: variantKey(key, shiny) };
+      });
+    }
+
+    function createFighter(entry) {
+      const base = pokemonByKey(entry.key);
+      const hpBoost = base.mega ? 3.25 : 3;
+      return { ...base, shiny: entry.shiny, maxHp: Math.round(base.hp * hpBoost), currentHp: Math.round(base.hp * hpBoost), moves: buildMoves(base), fainted: false, status: null, statusTurns: 0, confusionTurns: 0, flinch: false, guard: false };
+    }
+
+    function buildMoves(mon) {
+      const first = mon.types[0];
+      const second = mon.types[1] || 'normal';
+      const moves = [
+        { name: moveNames[first][0], type: first, power: 42, acc: 96, effect: effectFor(first) },
+        { name: moveNames[first][1], type: first, power: 64, acc: 88, crit: 1.5, effect: effectFor(first) },
+        { name: moveNames[second][0], type: second, power: 46, acc: 94, effect: effectFor(second) },
+        { name: mon.mega ? 'Mega Impact' : 'Coup Critique', type: 'normal', power: mon.mega ? 76 : 54, acc: mon.mega ? 84 : 90, crit: mon.mega ? 1.65 : 1.45, flinch: .12 }
+      ];
+      if (mon.name === 'ditto') return [transformMove(), moves[0], moves[1], moves[3]];
+      if (mon.name === 'mew') moves[3] = transformMove();
+      return moves;
+    }
+
+    function transformMove() {
+      return { name: 'Transformation', type: 'psychic', power: 0, acc: 100, transform: true };
+    }
+
+    function effectFor(type) {
+      if (type === 'fire') return { status: 'burn', chance: .22 };
+      if (type === 'poison') return { status: 'poison', chance: .28 };
+      if (type === 'electric') return { status: 'paralysis', chance: .22 };
+      if (type === 'ice') return { status: 'freeze', chance: .18 };
+      if (type === 'grass') return { status: 'sleep', chance: .14 };
+      if (type === 'psychic') return { confusion: .22 };
+      if (type === 'ghost') return { confusion: .18 };
+      if (['dark','fighting','rock'].includes(type)) return { flinch: .16 };
+      return null;
+    }
+
+    function updateBattle() {
+      const p1 = activeMon(1);
+      const p2 = activeMon(2);
+      els.battle.classList.toggle('turn-p1', state.turn === 1);
+      els.battle.classList.toggle('turn-p2', state.turn === 2);
+      els.turnLabel.textContent = state.over ? 'Combat termine' : `Tour de ${playerName(state.turn)}`;
+      els.turnChip.textContent = `J${state.turn}`;
+      els.turnHelpText.textContent = state.over ? 'Le combat est termine.' : `${playerName(state.turn)}: attaque ou change de Pokémon.`;
+      updateMonUi(1, p1);
+      updateMonUi(2, p2);
+      renderActions();
+      renderBench();
+    }
+
+    function updateMonUi(player, mon) {
+      els[`p${player}Name`].textContent = displayName(mon.name);
+      els[`p${player}HpText`].textContent = `${Math.max(0, Math.ceil(mon.currentHp))}/${mon.maxHp}`;
+      els[`p${player}Hp`].style.width = `${Math.max(0, mon.currentHp / mon.maxHp * 100)}%`;
+      els[`p${player}Hp`].style.background = mon.currentHp / mon.maxHp < .25 ? '#d94242' : mon.currentHp / mon.maxHp < .5 ? '#f3d35b' : 'linear-gradient(90deg, #4db66d, #b8de48)';
+      els[`p${player}Types`].innerHTML = typeTags(mon.types);
+      els[`p${player}Flags`].innerHTML = statusTags(mon);
+      els[`p${player}Sprite`].src = sprite(mon, mon.shiny);
+      els[`p${player}Sprite`].classList.toggle('faint', mon.fainted);
+    }
+
+    function renderActions() {
+      els.actions.innerHTML = '';
+      if (state.over) {
+        const btn = button('Nouveau combat', 'primary', backToSetup);
+        els.actions.appendChild(btn);
+        return;
+      }
+      const mon = activeMon(state.turn);
+      const defender = activeMon(state.turn === 1 ? 2 : 1);
+      const bestEff = Math.max(...mon.moves.map(move => effectiveness(move.type, defender.types)));
+      els.matchupHint.textContent = bestEff > 1 ? 'Une attaque est super efficace !' : bestEff === 0 ? 'Attention aux immunites.' : 'EFF x1 = degats normaux';
+      mon.moves.forEach(move => {
+        const eff = effectiveness(move.type, defender.types);
+        const buttonClass = move.transform ? '' : eff > 1 ? 'effect-strong' : eff === 0 ? 'effect-zero' : eff < 1 ? 'effect-weak' : '';
+        const btn = document.createElement('button');
+        btn.className = `move-btn ${buttonClass}`;
+        btn.disabled = state.locked || isComputerTurn();
+        btn.innerHTML = `<span class="move-name">${move.name}</span>${moveMeta(move, defender)}`;
+        btn.addEventListener('click', () => useMove(move));
+        els.actions.appendChild(btn);
+      });
+      const guardBtn = document.createElement('button');
+      guardBtn.className = 'move-btn effect-weak';
+      guardBtn.disabled = state.locked || isComputerTurn();
+      guardBtn.innerHTML = '<span class="move-name">Garde DS</span><span class="move-meta">Reduit les degats du prochain coup et temporise les statuts.</span>';
+      guardBtn.addEventListener('click', guardTurn);
+      els.actions.appendChild(guardBtn);
+    }
+
+    function moveMeta(move, defender) {
+      if (move.transform) return '<span class="move-meta">Copie l adversaire: apparence, types, stats et attaques.</span>';
+      const eff = effectiveness(move.type, defender.types);
+      const effClass = eff > 1 ? 'effect-good' : eff === 0 ? 'effect-none' : eff < 1 ? 'effect-bad' : '';
+      const effText = eff === 0 ? 'x0' : eff === 1 ? 'x1' : `x${eff}`;
+      return `<span class="move-meta"><span class="type ${move.type}">${move.type}</span> PWR ${move.power} ACC ${move.acc} <span class="${effClass}">EFF ${effText}</span>${effectText(move)}</span>`;
+    }
+
+    function renderBench() {
+      els.bench.innerHTML = '';
+      els.benchTitle.textContent = state.over ? 'Fin du combat' : `Equipe de ${playerName(state.turn)}`;
+      state.teams[state.turn].forEach((mon, index) => {
+        const btn = document.createElement('button');
+        btn.className = `switch-btn ${index === state.active[state.turn] ? 'active-mon' : ''} ${mon.fainted ? 'ko' : ''}`;
+        btn.disabled = state.locked || isComputerTurn() || mon.fainted || index === state.active[state.turn] || state.over;
+        btn.innerHTML = `<strong>${displayName(mon.name)}</strong><br>${index === state.active[state.turn] ? 'ACTIF - ' : ''}${mon.fainted ? 'K.O.' : `HP ${Math.max(0, Math.ceil(mon.currentHp))}/${mon.maxHp}`}`;
+        btn.addEventListener('click', () => switchPokemon(index));
+        els.bench.appendChild(btn);
+      });
+    }
+
+    function useMove(move) {
+      if (state.locked || state.over) return;
+      state.locked = true;
+      const attackerPlayer = state.turn;
+      const defenderPlayer = attackerPlayer === 1 ? 2 : 1;
+      const attacker = activeMon(attackerPlayer);
+      const defender = activeMon(defenderPlayer);
+      attacker.guard = false;
+      if (checkActionBlocked(attacker, attackerPlayer)) return;
+      if (move.transform) {
+        transformIntoOpponent(attackerPlayer, defenderPlayer, attacker, defender);
+        return;
+      }
+      animateAttack(attackerPlayer);
+      setDialog(`${displayName(attacker.name)} utilise ${move.name} !`);
+      setTimeout(() => {
+        if (Math.random() * 100 > move.acc) {
+          setDialog('Mais ca rate !');
+          finishTurn();
+          return;
+        }
+        const eff = effectiveness(move.type, defender.types);
+        const stab = attacker.types.includes(move.type) ? 1.25 : 1;
+        const crit = Math.random() < .12 ? (move.crit || 1.5) : 1;
+        const variance = .86 + Math.random() * .22;
+        const burnDrop = attacker.status === 'burn' && !['fire','special'].includes(move.type) ? .72 : 1;
+        const guardDrop = defender.guard ? .52 : 1;
+        const raw = (((attacker.atk * burnDrop * move.power) / Math.max(18, defender.def)) / 3 + 9) * eff * stab * crit * variance * guardDrop;
+        const damage = eff === 0 ? 0 : Math.max(1, Math.round(raw));
+        defender.currentHp = Math.max(0, defender.currentHp - damage);
+        animateHit(defenderPlayer);
+        spawnImpact(defenderPlayer);
+        if (damage > 0) maybeApplyMoveEffect(move, defender, defenderPlayer);
+        updateBattle();
+        let extra = eff > 1 ? ' C est super efficace !' : eff === 0 ? ' Aucun effet !' : eff < 1 ? ' Ce n est pas tres efficace...' : '';
+        if (crit > 1) extra += ' Coup critique !';
+        if (defender.guard) extra += ' La garde amortit le choc !';
+        setDialog(`J${attackerPlayer}: ${displayName(attacker.name)} inflige ${damage} degats.${extra}`);
+        defender.guard = false;
+        if (defender.currentHp <= 0) {
+          defender.fainted = true;
+          setTimeout(() => handleFaint(defenderPlayer), 800);
+        } else {
+          finishTurn(true);
+        }
+      }, 650);
+    }
+
+    function transformIntoOpponent(attackerPlayer, defenderPlayer, attacker, defender) {
+      animateMorph(attackerPlayer);
+      setDialog(`${displayName(attacker.name)} utilise Transformation !`);
+      setTimeout(() => {
+        const hpRatio = attacker.currentHp / attacker.maxHp;
+        const original = attacker.original || {
+          key: attacker.key,
+          name: attacker.name,
+          id: attacker.id,
+          spriteId: attacker.spriteId,
+          shiny: attacker.shiny,
+          mega: attacker.mega
+        };
+        attacker.original = original;
+        attacker.transformed = true;
+        attacker.name = defender.name;
+        attacker.id = defender.id;
+        attacker.spriteId = defender.spriteId || defender.id;
+        attacker.types = [...defender.types];
+        attacker.atk = defender.atk;
+        attacker.def = defender.def;
+        attacker.spd = defender.spd;
+        attacker.mega = defender.mega;
+        attacker.moves = buildMoves(defender).map(move => ({ ...move }));
+        attacker.maxHp = Math.max(1, attacker.maxHp);
+        attacker.currentHp = Math.max(1, Math.round(attacker.maxHp * hpRatio));
+        updateBattle();
+        spawnImpact(attackerPlayer);
+        setDialog(`${displayName(original.name)} prend l apparence de ${displayName(defender.name)} !`);
+        finishTurn(true);
+      }, 720);
+    }
+
+    function guardTurn() {
+      if (state.locked || state.over) return;
+      state.locked = true;
+      const player = state.turn;
+      activeMon(player).guard = true;
+      animateCharge(player);
+      setDialog(`${playerName(player)} met ${displayName(activeMon(player).name)} en garde. La foule retient son souffle !`);
+      finishTurn(true);
+    }
+
+    function switchPokemon(index) {
+      if (state.locked || state.over) return;
+      const player = state.turn;
+      activeMon(player).guard = false;
+      activeMon(player).flinch = false;
+      state.active[player] = index;
+      setDialog(`${playerName(player)} envoie ${displayName(activeMon(player).name)} !`);
+      finishTurn(false);
+    }
+
+    function handleFaint(player) {
+      updateBattle();
+      setDialog(`${displayName(activeMon(player).name)} est K.O. !`);
+      if (state.teams[player].every(mon => mon.fainted)) {
+        state.over = true;
+        state.locked = false;
+        const winner = player === 1 ? 2 : 1;
+        els.phaseBadge.textContent = `${playerName(winner)} gagne !`;
+        setDialog(`Victoire de ${playerName(winner)} !`);
+        updateBattle();
+        return;
+      }
+      const next = state.teams[player].findIndex(mon => !mon.fainted);
+      state.active[player] = next;
+      setTimeout(() => {
+        setDialog(`${playerName(player)} envoie ${displayName(activeMon(player).name)} !`);
+        finishTurn(false);
+      }, 900);
+    }
+
+    function finishTurn(applyEndEffects = true) {
+      setTimeout(() => {
+        if (applyEndEffects && !state.over) {
+          const current = activeMon(state.turn);
+          applyResidualDamage(current, state.turn);
+          if (current.currentHp <= 0) {
+            current.fainted = true;
+            updateBattle();
+            handleFaint(state.turn);
+            return;
+          }
+        }
+        state.turn = state.turn === 1 ? 2 : 1;
+        if (state.turn === 1) state.round += 1;
+        state.locked = false;
+        updateBattle();
+        setDialog(`Round ${state.round}. A J${state.turn} de jouer.`);
+        maybeRunComputerTurn();
+      }, 900);
+    }
+
+    function isComputerTurn() {
+      return state && state.mode === 'solo' && state.turn === 2 && !state.over;
+    }
+
+    function maybeRunComputerTurn() {
+      if (!isComputerTurn() || state.locked || state.aiQueued) return;
+      state.aiQueued = true;
+      setTimeout(() => {
+        if (!isComputerTurn() || state.locked || state.over) {
+          state.aiQueued = false;
+          return;
+        }
+        state.aiQueued = false;
+        runComputerTurn();
+      }, 850);
+    }
+
+    function runComputerTurn() {
+      const mon = activeMon(2);
+      const replacement = bestComputerSwitch();
+      if (replacement !== -1 && mon.currentHp / mon.maxHp < .28 && Math.random() < .45) {
+        switchPokemon(replacement);
+        return;
+      }
+      useMove(bestComputerMove(mon, activeMon(1)));
+    }
+
+    function bestComputerSwitch() {
+      const current = activeMon(2);
+      let bestIndex = -1;
+      let bestScore = current.currentHp / current.maxHp;
+      state.teams[2].forEach((mon, index) => {
+        if (mon.fainted || index === state.active[2]) return;
+        const score = mon.currentHp / mon.maxHp;
+        if (score > bestScore + .25) {
+          bestScore = score;
+          bestIndex = index;
+        }
+      });
+      return bestIndex;
+    }
+
+    function bestComputerMove(mon, defender) {
+      return mon.moves.slice().sort((a, b) => moveScore(b, mon, defender) - moveScore(a, mon, defender))[0];
+    }
+
+    function moveScore(move, attacker, defender) {
+      if (move.transform) return attacker.transformed ? -1 : 90;
+      const stab = attacker.types.includes(move.type) ? 1.25 : 1;
+      const effect = move.effect && (move.effect.status || move.effect.confusion) ? 10 : 0;
+      return move.power * effectiveness(move.type, defender.types) * stab * (move.acc / 100) + effect + Math.random() * 8;
+    }
+
+    function maybeApplyMoveEffect(move, defender, defenderPlayer) {
+      const effect = move.effect;
+      if (effect && effect.status && !defender.status && !defender.guard && Math.random() < effect.chance) {
+        defender.status = effect.status;
+        defender.statusTurns = effect.status === 'sleep' ? 2 + Math.floor(Math.random() * 3) : effect.status === 'freeze' ? 0 : 0;
+        setTimeout(() => setDialog(`${displayName(defender.name)} subit ${statusLabel(effect.status)} !`), 420);
+      }
+      if (effect && effect.confusion && defender.confusionTurns <= 0 && !defender.guard && Math.random() < effect.confusion) {
+        defender.confusionTurns = 2 + Math.floor(Math.random() * 3);
+        setTimeout(() => setDialog(`${displayName(defender.name)} devient confus !`), 420);
+      }
+      const flinchChance = (move.flinch || (effect && effect.flinch) || 0);
+      if (flinchChance && !defender.guard && Math.random() < flinchChance) {
+        defender.flinch = true;
+        animateCharge(defenderPlayer);
+      }
+    }
+
+    function checkActionBlocked(mon, player) {
+      if (mon.flinch) {
+        mon.flinch = false;
+        setDialog(`${displayName(mon.name)} est apeure et rate son action !`);
+        finishTurn(true);
+        return true;
+      }
+      if (mon.status === 'sleep') {
+        mon.statusTurns -= 1;
+        if (mon.statusTurns <= 0) {
+          mon.status = null;
+          setDialog(`${displayName(mon.name)} se reveille !`);
+          updateBattle();
+          return false;
+        }
+        setDialog(`${displayName(mon.name)} dort profondement...`);
+        finishTurn(true);
+        return true;
+      }
+      if (mon.status === 'freeze') {
+        if (Math.random() < .28) {
+          mon.status = null;
+          setDialog(`${displayName(mon.name)} degèle et peut attaquer !`);
+          updateBattle();
+          return false;
+        }
+        setDialog(`${displayName(mon.name)} est gelé solidement !`);
+        finishTurn(true);
+        return true;
+      }
+      if (mon.status === 'paralysis' && Math.random() < .25) {
+        setDialog(`${displayName(mon.name)} est paralyse ! Il ne peut pas bouger !`);
+        finishTurn(true);
+        return true;
+      }
+      if (mon.confusionTurns > 0) {
+        mon.confusionTurns -= 1;
+        if (Math.random() < .33) {
+          const damage = Math.max(3, Math.round(mon.maxHp * .08));
+          mon.currentHp = Math.max(0, mon.currentHp - damage);
+          animateHit(player);
+          spawnImpact(player);
+          updateBattle();
+          setDialog(`${displayName(mon.name)} est confus et se blesse dans sa confusion !`);
+          if (mon.currentHp <= 0) {
+            mon.fainted = true;
+            setTimeout(() => handleFaint(player), 800);
+          } else {
+            finishTurn(true);
+          }
+          return true;
+        }
+        if (mon.confusionTurns <= 0) setTimeout(() => setDialog(`${displayName(mon.name)} n'est plus confus !`), 420);
+      }
+      return false;
+    }
+
+    function applyResidualDamage(mon, player) {
+      if (!mon.status || mon.fainted) return;
+      if (mon.status === 'burn' || mon.status === 'poison') {
+        const damage = Math.max(2, Math.round(mon.maxHp * (mon.status === 'poison' ? .08 : .06)));
+        mon.currentHp = Math.max(0, mon.currentHp - damage);
+        animateHit(player);
+        spawnImpact(player);
+        setDialog(`${displayName(mon.name)} souffre de ${statusLabel(mon.status)} et perd ${damage} PV !`);
+      }
+    }
+
+    function backToSetup() {
+      state = null;
+      document.body.classList.remove('in-battle');
+      els.battle.classList.add('hidden');
+      els.setup.classList.remove('hidden');
+      els.phaseBadge.textContent = 'Selection des equipes';
+      els.dialog.textContent = 'Que doit faire ton Pokémon ?';
+    }
+
+    function effectiveness(type, defenderTypes) {
+      return defenderTypes.reduce((mult, defType) => mult * ((typeChart[type] && typeChart[type][defType] !== undefined) ? typeChart[type][defType] : 1), 1);
+    }
+
+    function animateAttack(player) {
+      const spriteEl = els[`p${player}Sprite`];
+      spriteEl.classList.remove('attack');
+      void spriteEl.offsetWidth;
+      spriteEl.classList.add('attack');
+    }
+
+    function animateHit(player) {
+      const spriteEl = els[`p${player}Sprite`];
+      spriteEl.classList.remove('hit');
+      void spriteEl.offsetWidth;
+      spriteEl.classList.add('hit');
+    }
+
+    function animateCharge(player) {
+      const spriteEl = els[`p${player}Sprite`];
+      spriteEl.classList.remove('charge');
+      void spriteEl.offsetWidth;
+      spriteEl.classList.add('charge');
+    }
+
+    function animateMorph(player) {
+      const spriteEl = els[`p${player}Sprite`];
+      spriteEl.classList.remove('morph');
+      void spriteEl.offsetWidth;
+      spriteEl.classList.add('morph');
+    }
+
+    function spawnImpact(player) {
+      const fx = document.createElement('div');
+      fx.className = `impact p${player}-fx`;
+      els.arena.appendChild(fx);
+      setTimeout(() => fx.remove(), 460);
+    }
+
+    function setDialog(text) { els.dialog.textContent = text; }
+    function playerName(player) { return player === 1 ? 'Youssef' : (state && state.mode === 'solo') || (!state && gameMode === 'solo') ? 'Ordinateur' : 'Younes'; }
+    function activeMon(player) { return state.teams[player][state.active[player]]; }
+    function pokemonByKey(key) { return pokemon.find(p => p.key === key); }
+    function sprite(mon, shiny = false) { return `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${shiny ? 'shiny/' : ''}${mon.spriteId || mon.id || mon}.png`; }
+    function displayName(name) {
+      const mon = pokemon.find(entry => entry.name === name);
+      return mon && mon.nameFr ? mon.nameFr : name.replace(/-/g, ' ');
+    }
+    function generationOf(id) { return id <= 151 ? 1 : id <= 251 ? 2 : id <= 386 ? 3 : id <= 493 ? 4 : '?'; }
+    function variantKey(key, shiny) { return `${key}-${shiny ? 'shiny' : 'normal'}`; }
+    function statusLabel(status) { return ({ burn: 'brulure', poison: 'poison', paralysis: 'paralysie', freeze: 'gel', sleep: 'sommeil', confusion: 'confusion', flinch: 'apeure' })[status] || status; }
+    function effectText(move) {
+      const effect = move.effect || {};
+      if (effect.status) return `<span>${Math.round(effect.chance * 100)}% ${statusLabel(effect.status).toUpperCase()}</span>`;
+      if (effect.confusion) return `<span>${Math.round(effect.confusion * 100)}% CONFUSION</span>`;
+      if (move.flinch || effect.flinch) return `<span>${Math.round((move.flinch || effect.flinch) * 100)}% APEURE</span>`;
+      return '';
+    }
+    function statusTags(mon) {
+      return `${mon.mega ? '<span class="flag">MEGA</span>' : ''}${mon.shiny ? '<span class="flag">SHINY</span>' : ''}${mon.transformed ? '<span class="flag psychic">TRANSFORME</span>' : ''}${mon.status ? `<span class="flag ${mon.status}">${statusLabel(mon.status).toUpperCase()}${mon.statusTurns > 0 ? ' ' + mon.statusTurns : ''}</span>` : ''}${mon.confusionTurns > 0 ? `<span class="flag confusion">CONFUS ${mon.confusionTurns}</span>` : ''}${mon.flinch ? '<span class="flag flinch">APEURE</span>' : ''}${mon.guard ? '<span class="flag guard">GARDE</span>' : ''}`;
+    }
+    function typeTags(types) { return `<div class="types">${types.map(type => `<span class="type ${type}">${type}</span>`).join('')}</div>`; }
+    function shuffle(items) { return [...items].sort(() => Math.random() - .5); }
+    function button(text, className, onClick) { const btn = document.createElement('button'); btn.className = className; btn.textContent = text; btn.addEventListener('click', onClick); return btn; }
+  </script>
+</body>
+</html>
