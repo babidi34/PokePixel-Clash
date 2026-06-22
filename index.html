@@ -32,9 +32,9 @@
     button, select { font: inherit; }
     .shell {
       width: 100%;
-      max-width: 1600px;
+      max-width: 2400px;
       min-height: 100vh;
-      height: 100vh;
+      height: auto;
       margin: 0 auto;
       padding: 8px;
       display: grid;
@@ -70,7 +70,7 @@
     }
     .screen {
       position: relative;
-      overflow: hidden;
+      overflow: visible;
       min-height: 0;
       border: 6px solid #111822;
       border-radius: 24px;
@@ -90,9 +90,9 @@
     .hidden { display: none !important; }
     .setup {
       min-height: 0;
-      height: 100%;
+      height: auto;
       display: grid;
-      grid-template-rows: auto 1fr;
+      grid-template-rows: auto auto;
       grid-template-columns: minmax(280px, 360px) minmax(0, 1fr);
       grid-template-areas:
         "head head"
@@ -173,10 +173,10 @@
     .dex-box {
       grid-area: dex;
       padding: 12px;
-      overflow: hidden;
+      overflow: visible;
       min-height: 0;
       display: grid;
-      grid-template-rows: auto auto auto 1fr;
+      grid-template-rows: auto auto auto auto;
     }
     .dex-toolbar {
       display: grid;
@@ -224,9 +224,9 @@
       grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
       gap: 8px;
       max-height: none;
-      height: 100%;
+      height: auto;
       min-height: 0;
-      overflow: auto;
+      overflow: visible;
       padding-right: 4px;
     }
     .mon-card {
@@ -487,7 +487,7 @@
       .p2 { right: 2%; top: 18px; }
       .sprite { width: 132px; height: 132px; }
       .dex-toolbar { grid-template-columns: 1fr; }
-      .dex-grid { max-height: 430px; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); }
+      .dex-grid { max-height: none; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); }
       .actions { grid-template-columns: 1fr; }
     }
     @media (max-width: 860px) {
@@ -568,16 +568,37 @@
       body.in-battle .type { padding: 1px 3px; font-size: 8px; }
     }
     @media (max-height: 700px) {
-      body.in-battle .battle { grid-template-rows: auto auto minmax(170px, 1fr) minmax(185px, auto); gap: 4px; padding: 4px; }
+      body.in-battle .topbar { display: none; }
+      body.in-battle .shell { grid-template-rows: 1fr; padding: 4px; gap: 0; }
+      body.in-battle .screen { border-width: 4px; border-radius: 14px; }
+      body.in-battle .battle { grid-template-rows: auto auto minmax(170px, 1fr) minmax(150px, auto); gap: 4px; padding: 4px; }
       body.in-battle .battle-head,
-      body.in-battle .turn-help { padding: 4px; }
-      body.in-battle .arena { min-height: 170px; }
+      body.in-battle .turn-help { padding: 4px; border-width: 3px; box-shadow: 2px 2px 0 var(--line); font-size: 11px; }
+      body.in-battle .battle-head .primary { min-height: 28px; padding: 3px 7px; border-width: 2px; box-shadow: 2px 2px 0 var(--line); font-size: 11px; }
+      body.in-battle .turn-chip { padding: 3px 7px; border-width: 2px; }
+      body.in-battle .hint { font-size: 10px; }
+      body.in-battle .arena { min-height: 170px; border-width: 3px; }
+      body.in-battle .arena::after { height: 76px; border-width: 3px; box-shadow: inset 0 0 0 6px rgba(185, 44, 44, .18), 0 0 22px rgba(255,255,255,.2); }
+      body.in-battle .combatant { width: min(42%, 330px); gap: 2px; }
+      body.in-battle .p1 { left: 2%; bottom: 4px; }
+      body.in-battle .p2 { right: 2%; top: 4px; }
+      body.in-battle .status { padding: 3px; border-width: 2px; box-shadow: 2px 2px 0 var(--line); font-size: 10px; }
+      body.in-battle .status-flags { min-height: 12px; margin-top: 2px; gap: 2px; }
+      body.in-battle .flag { padding: 1px 3px; border-width: 1px; font-size: 8px; }
+      body.in-battle .hpbar { height: 9px; margin-top: 2px; border-width: 1px; }
       body.in-battle .sprite-wrap { min-height: 58px; }
+      body.in-battle .sprite-wrap::after { width: 82px; height: 16px; bottom: 0; }
+      body.in-battle .p2 .sprite-wrap::after { top: 42px; }
       body.in-battle .sprite { width: 62px; height: 62px; }
-      body.in-battle .p2 .sprite-wrap::after { top: 44px; }
-      body.in-battle .dialog { min-height: 34px; }
+      body.in-battle .battle-bottom { grid-template-columns: minmax(140px, .75fr) minmax(260px, 1.35fr) minmax(160px, .8fr); gap: 5px; }
+      body.in-battle .dialog { min-height: 0; padding: 5px; font-size: 11px; line-height: 1.2; }
+      body.in-battle .actions { gap: 4px; }
+      body.in-battle .bench { padding: 5px; gap: 4px; }
+      body.in-battle .bench-grid { gap: 4px; }
       body.in-battle .move-btn,
-      body.in-battle .switch-btn { min-height: 28px; padding: 3px; }
+      body.in-battle .switch-btn { min-height: 27px; padding: 3px; border-width: 2px; box-shadow: 2px 2px 0 var(--line); font-size: 10px; }
+      body.in-battle .move-meta { display: none; }
+      body.in-battle .bench-title { font-size: 10px; }
     }
     @media (min-width: 1601px) {
       .shell { padding: 16px; }
