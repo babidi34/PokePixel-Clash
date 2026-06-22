@@ -1,1 +1,9 @@
 .playwright-mcp/
+.agents/
+.claude/
+.continue/
+.kilocode/
+.roo/
+skills/
+opencode.json
+skills-lock.json
