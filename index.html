@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>PokéPixel Clash</title>
+  <title>Affrontement Pixel-Mon</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23e8f0c6'/%3E%3Ccircle cx='32' cy='32' r='22' fill='%23d94242'/%3E%3Cpath d='M10 32h44v8H10z' fill='%23222'/%3E%3Ccircle cx='32' cy='36' r='9' fill='%23fff' stroke='%23222' stroke-width='4'/%3E%3C/svg%3E">
   <style>
     * { box-sizing: border-box; }
@@ -204,6 +204,9 @@
     .pick-btn.active[data-player="2"] { background: #a8c6ff; outline: 4px solid var(--blue); }
     .pick-btn.active[data-mode="solo"] { background: #d8ffd9; outline: 4px solid var(--green); }
     .pick-btn.active[data-mode="duo"] { background: #fff7c1; outline: 4px solid var(--yellow); }
+    .pick-btn.active[data-mode="story"] { background: #d8ffd9; outline: 4px solid var(--blue); }
+    .pick-btn.active[data-slot="youssef"] { background: #ff9b8d; outline: 4px solid var(--red); }
+    .pick-btn.active[data-slot="younes"] { background: #a8c6ff; outline: 4px solid var(--blue); }
     .setup-note {
       margin-bottom: 10px;
       padding: 8px 10px;
@@ -212,6 +215,129 @@
       box-shadow: 3px 3px 0 var(--line);
       font-weight: 900;
     }
+    .story-panel {
+      margin-bottom: 10px;
+      padding: 10px;
+      border: 4px solid var(--dark);
+      background:
+        linear-gradient(135deg, rgba(255,255,255,.42), transparent 38%),
+        linear-gradient(#d8ffd9, #b7ddb9);
+      box-shadow: 4px 4px 0 var(--line);
+    }
+    .story-panel h3 { margin: 0 0 6px; text-transform: uppercase; }
+    .story-slots {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .story-slot-status {
+      margin-bottom: 8px;
+      font-weight: 950;
+    }
+    .story-map {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(34px, 1fr));
+      gap: 5px;
+      margin: 8px 0;
+    }
+    .map-tile {
+      min-height: 34px;
+      display: grid;
+      place-items: center;
+      border: 3px solid var(--dark);
+      background: #83bf71;
+      box-shadow: 2px 2px 0 var(--line);
+      font-size: 18px;
+    }
+    .map-tile.active { outline: 4px solid var(--yellow); background: #fff7c1; }
+    .story-objective {
+      margin-top: 8px;
+      padding: 8px 10px;
+      border: 3px solid var(--dark);
+      background: #fff7c1;
+      box-shadow: 3px 3px 0 var(--line);
+      font-weight: 950;
+    }
+    .story-dialog-box {
+      margin-top: 10px;
+      border: 4px solid var(--dark);
+      background: #fffde1;
+      box-shadow: 4px 4px 0 var(--line);
+    }
+    .story-speaker {
+      padding: 6px 10px;
+      border-bottom: 3px solid var(--dark);
+      background: #a8c6ff;
+      font-weight: 950;
+      text-transform: uppercase;
+      font-size: 12px;
+    }
+    .story-dialog-text { padding: 10px; font-weight: 850; }
+    .story-rewards { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+    .story-chip { padding: 4px 7px; border: 2px solid var(--dark); background: #fffde1; font-size: 12px; font-weight: 950; }
+    .story-inventory { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; padding-top: 8px; border-top: 3px dashed rgba(31,47,38,.35); }
+    .story-pc {
+      display: grid;
+      gap: 8px;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 3px dashed rgba(31,47,38,.35);
+    }
+    .pc-box {
+      border: 3px solid var(--dark);
+      background: rgba(255,253,225,.72);
+      padding: 8px;
+      box-shadow: 3px 3px 0 var(--line);
+    }
+    .pc-box-title { font-weight: 950; margin-bottom: 6px; text-transform: uppercase; }
+    .pc-list { display: flex; flex-wrap: wrap; gap: 6px; }
+    .pc-chip {
+      border: 2px solid var(--dark);
+      background: #fffde1;
+      padding: 4px 6px;
+      font-size: 12px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+    .story-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+    .story-actions .primary { min-height: 38px; padding: 6px 10px; border-width: 3px; box-shadow: 3px 3px 0 var(--line); }
+    .adventure-map {
+      display: grid;
+      grid-template-columns: repeat(10, minmax(24px, 1fr));
+      gap: 3px;
+      margin-top: 10px;
+      padding: 8px;
+      border: 4px solid var(--dark);
+      background: #6f9c65;
+      box-shadow: inset 0 0 0 4px rgba(255,255,255,.18), 4px 4px 0 var(--line);
+    }
+    .world-tile {
+      aspect-ratio: 1;
+      display: grid;
+      place-items: center;
+      border: 2px solid rgba(31,47,38,.35);
+      background: #79bd64;
+      font-size: 16px;
+      line-height: 1;
+    }
+    .world-tile.path { background: #d7bd7b; }
+    .world-tile.grass { background: #3c9e4a; }
+    .world-tile.water { background: #4e9fe3; }
+    .world-tile.wall { background: #59665a; }
+    .world-tile.lab { background: #d9e8ff; }
+    .world-tile.center { background: #ffd6d6; }
+    .world-tile.exit { background: #fff7c1; }
+    .world-tile.player { outline: 3px solid var(--yellow); background: #fffde1; }
+    .world-tile.npc { outline: 3px solid var(--blue); }
+    .dpad {
+      width: min(190px, 100%);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
+      margin-top: 8px;
+    }
+    .dpad button { min-height: 34px; padding: 4px; }
     input, select {
       min-height: 40px;
       border: 3px solid var(--dark);
@@ -352,6 +478,8 @@
     .status-flags { min-height: 20px; margin-top: 6px; display: flex; gap: 5px; flex-wrap: wrap; }
     .flag { padding: 2px 6px; border: 2px solid var(--dark); font-size: 10px; font-weight: 950; background: #fff7c1; }
     .flag.burn { background: #ff9b68; } .flag.poison { background: #c58cff; } .flag.paralysis { background: #ffe16b; } .flag.freeze { background: #9ce8ff; } .flag.sleep { background: #c8c3ff; } .flag.confusion { background: #ffb3d7; } .flag.flinch { background: #ffd28a; } .flag.guard { background: #a8c6ff; }
+    .flag.weather { background: #b9e8ff; }
+    .flag.stage { background: #d8ffd9; }
     .hpbar {
       height: 18px;
       margin-top: 6px;
@@ -430,7 +558,7 @@
     .move-btn.effect-weak { background: #fff1c4; }
     .move-btn.effect-zero { background: #ffd2d2; }
     .move-name { display: block; font-weight: 950; text-transform: uppercase; }
-    .move-meta { display: flex; gap: 6px; font-size: 12px; margin-top: 4px; align-items: center; }
+    .move-meta { display: flex; gap: 6px; font-size: 12px; margin-top: 4px; align-items: center; flex-wrap: wrap; }
     .effect-good { color: #1f8c3d; font-weight: 950; }
     .effect-bad { color: #b84a20; font-weight: 950; }
     .effect-none { color: #8b1f33; font-weight: 950; }
@@ -611,44 +739,79 @@
   <main class="shell">
     <header class="topbar">
       <div>
-        <h1>PokéPixel Clash</h1>
-        <div>Combat local 2 joueurs - equipe de 3 - style Nintendo DS</div>
+        <h1>Affrontement Pixel-Mon</h1>
+        <div>Combat local à 2 joueurs - équipe de 3 - aventure en français</div>
       </div>
-      <span class="badge" id="phaseBadge">Selection des equipes</span>
+      <span class="badge" id="phaseBadge">Sélection des équipes</span>
     </header>
 
     <section class="screen">
       <div class="setup" id="setup">
         <div class="setup-head">
-          <strong>Choisis 3 Pokémon pour chaque joueur.</strong>
+          <strong>Choisis jusqu'à 6 Pokémon pour chaque joueur.</strong>
           <div>
             <button class="pick-btn active" data-mode="duo" id="modeDuo">2 joueurs</button>
-            <button class="pick-btn" data-mode="solo" id="modeSolo">Solo vs ordinateur</button>
-            <button class="primary" id="randomTeams">Equipes aleatoires</button>
-            <button class="primary" id="toggleShiny">Apercu: normal</button>
+            <button class="pick-btn" data-mode="solo" id="modeSolo">Solo contre ordinateur</button>
+            <button class="pick-btn" data-mode="story" id="modeStory">Mode aventure V2</button>
+            <button class="primary" id="randomTeams">Équipes aléatoires</button>
+            <button class="primary" id="toggleShiny">Aperçu : normal</button>
             <button class="primary" id="startBattle" disabled>Commencer le combat</button>
           </div>
         </div>
 
         <div class="teams">
           <div class="team-box">
-            <div class="team-title"><h2>Youssef</h2><span class="count-badge" id="count1">0/3</span></div>
+            <div class="team-title"><h2 id="team1Title">Youssef</h2><span class="count-badge" id="count1">0/6</span></div>
             <div class="team-list" id="team1"></div>
-            <div class="team-actions"><button class="primary danger" id="clear1">Vider J1</button></div>
+            <div class="team-actions"><button class="primary danger" id="clear1">Vider joueur 1</button></div>
           </div>
           <div class="team-box">
-            <div class="team-title"><h2>Younes</h2><span class="count-badge" id="count2">0/3</span></div>
+            <div class="team-title"><h2 id="team2Title">Younes</h2><span class="count-badge" id="count2">0/6</span></div>
             <div class="team-list" id="team2"></div>
-            <div class="team-actions"><button class="primary danger" id="clear2">Vider J2</button></div>
+            <div class="team-actions"><button class="primary danger" id="clear2">Vider joueur 2</button></div>
           </div>
         </div>
 
         <div class="dex-box">
-          <h2>Pokédex combat <small id="dexCount">151 Pokémon</small></h2>
+          <h2>Encyclopédie de combat <small id="dexCount">151 Pokémon</small></h2>
           <div class="setup-note" id="setupNote">Clique un Pokémon pour l'ajouter à Youssef.</div>
-          <div class="player-pick" aria-label="Choix du joueur a remplir">
-            <button class="pick-btn active" data-player="1" id="pickP1">Ajouter a Youssef</button>
-            <button class="pick-btn" data-player="2" id="pickP2">Ajouter a Younes</button>
+          <div class="story-panel hidden" id="storyPanel">
+            <div class="story-slots" aria-label="Slots de sauvegarde histoire">
+              <button class="pick-btn active" data-slot="youssef" id="slotYoussef">Sauvegarde Youssef</button>
+              <button class="pick-btn" data-slot="younes" id="slotYounes">Sauvegarde Younes</button>
+            </div>
+            <div class="story-slot-status" id="storySlotStatus">Joueur : Youssef - Rival : Younes</div>
+            <h3 id="storyTitle">Chapitre 1 - Le départ</h3>
+            <div id="storyText">Un jeune dresseur quitte Bourg-Pixel avec son premier compagnon et un rival déjà sur ses talons.</div>
+            <div class="story-objective" id="storyObjective">Objectif : prépare ton équipe et parle au rival.</div>
+            <div class="story-dialog-box" aria-live="polite">
+              <div class="story-speaker" id="storySpeaker">Narrateur</div>
+              <div class="story-dialog-text" id="storyDialogText">Bienvenue à Bourg-Pixel. Ici, même les buissons ont un avis tactique.</div>
+            </div>
+            <div class="story-map" id="storyMap"></div>
+            <div class="adventure-map" id="adventureMap" aria-label="Carte d'aventure vue du dessus"></div>
+            <div class="dpad" aria-label="Déplacement aventure">
+              <span></span><button class="primary" id="moveUp">↑</button><span></span>
+              <button class="primary" id="moveLeft">←</button><button class="primary" id="inspectTile">OK</button><button class="primary" id="moveRight">→</button>
+              <span></span><button class="primary" id="moveDown">↓</button><span></span>
+            </div>
+            <div class="story-rewards" id="storyRewards"></div>
+            <div class="story-rewards" id="storyCollection"></div>
+            <div class="story-inventory" id="storyInventory"></div>
+            <div class="story-pc" id="storyPc"></div>
+            <div class="story-actions">
+              <button class="primary" id="exploreWild">Explorer les hautes herbes</button>
+              <button class="primary" id="healStoryTeam">Soigner l'équipe</button>
+              <button class="primary" id="saveStory">Sauvegarder</button>
+              <button class="primary" id="exportSave">Exporter JSON</button>
+              <button class="primary" id="importSave">Importer JSON</button>
+              <button class="primary danger" id="resetStory">Réinitialiser l'aventure</button>
+            </div>
+            <input class="hidden" id="saveFileInput" type="file" accept="application/json,.json">
+          </div>
+          <div class="player-pick" aria-label="Choix du joueur à remplir">
+            <button class="pick-btn active" data-player="1" id="pickP1">Ajouter à Youssef</button>
+            <button class="pick-btn" data-player="2" id="pickP2">Ajouter à Younes</button>
           </div>
           <div class="dex-toolbar">
             <input id="search" type="search" placeholder="Chercher un Pokémon">
@@ -662,22 +825,22 @@
       <div class="battle hidden" id="battle">
         <div class="battle-head">
           <strong id="turnLabel">Tour de Youssef</strong>
-          <button class="primary danger" id="backSetup">Refaire les equipes</button>
+          <button class="primary danger" id="backSetup">Refaire les équipes</button>
         </div>
 
         <div class="turn-help">
-          <span class="turn-chip" id="turnChip">J1</span>
-          <span id="turnHelpText">Choisis une attaque ou change de Pokémon.</span>
-          <span class="hint" id="matchupHint">EFF x1 = normal</span>
+          <span class="turn-chip" id="turnChip">Joueur 1</span>
+          <span id="turnHelpText">Choisis une attaque, un objet ou un changement.</span>
+          <span class="hint" id="matchupHint">Efficacité normale</span>
         </div>
 
         <div class="arena" id="arena">
           <div class="combatant p2">
             <div class="status"><div class="status-row"><span id="p2Name">-</span><span id="p2HpText">0/0</span></div><div class="hpbar"><div class="hpfill" id="p2Hp"></div></div><div class="types" id="p2Types"></div><div class="status-flags" id="p2Flags"></div></div>
-            <div class="sprite-wrap"><img class="sprite" id="p2Sprite" alt="Pokemon joueur 2"></div>
+            <div class="sprite-wrap"><img class="sprite" id="p2Sprite" alt="Pokémon du joueur 2"></div>
           </div>
           <div class="combatant p1">
-            <div class="sprite-wrap"><img class="sprite" id="p1Sprite" alt="Pokemon joueur 1"></div>
+            <div class="sprite-wrap"><img class="sprite" id="p1Sprite" alt="Pokémon du joueur 1"></div>
             <div class="status"><div class="status-row"><span id="p1Name">-</span><span id="p1HpText">0/0</span></div><div class="hpbar"><div class="hpfill" id="p1Hp"></div></div><div class="types" id="p1Types"></div><div class="status-flags" id="p1Flags"></div></div>
           </div>
         </div>
@@ -781,16 +944,50 @@
       fairy: { fighting: 2, dragon: 2, dark: 2, fire: .5, poison: .5, steel: .5 }
     };
 
-    const moveNames = {
-      normal: ['Charge', 'Coup Rapide'], fire: ['Flammeche', 'Roue de Feu'], water: ['Pistolet a O', 'Aqua-Jet'], grass: ['Fouet Lianes', 'Tranch Herbe'], electric: ['Eclair', 'Etincelle'], ice: ['Vent Glace', 'Laser Glace'], fighting: ['Balayage', 'Poing Karaté'], poison: ['Dard-Venin', 'Bombe Beurk'], ground: ['Jet de Sable', 'Seisme'], flying: ['Tornade', 'Cru-Aile'], psychic: ['Choc Mental', 'Psyko'], bug: ['Piqure', 'Taillade'], rock: ['Jet-Pierres', 'Eboulement'], ghost: ['Lechouille', 'Ball Ombre'], dragon: ['Draco-Souffle', 'Colere'], dark: ['Morsure', 'Feinte'], steel: ['Griffe Acier', 'Tete de Fer'], fairy: ['Vent Feerique', 'Eclat Magique']
+    const moveLibrary = {
+      normal: [{ name: 'Charge', category: 'physical', power: 40, acc: 100, pp: 30 }, { name: 'Coup rapide', category: 'physical', power: 40, acc: 100, pp: 20, priority: 1 }, { name: 'Rugissement', category: 'status', acc: 100, pp: 25, stat: { target: 'foe', atk: -1 } }],
+      fire: [{ name: 'Flammèche', category: 'special', power: 40, acc: 100, pp: 25, effect: { status: 'burn', chance: .12 } }, { name: 'Roue de feu', category: 'physical', power: 60, acc: 95, pp: 20, effect: { status: 'burn', chance: .18 } }, { name: 'Zénith', category: 'status', acc: 100, pp: 5, weather: 'sun' }],
+      water: [{ name: 'Pistolet à eau', category: 'special', power: 40, acc: 100, pp: 25 }, { name: 'Aqua-Jet', category: 'physical', power: 40, acc: 100, pp: 20, priority: 1 }, { name: 'Danse pluie', category: 'status', acc: 100, pp: 5, weather: 'rain' }],
+      grass: [{ name: 'Fouet lianes', category: 'physical', power: 45, acc: 100, pp: 25 }, { name: 'Tranch Herbe', category: 'physical', power: 55, acc: 95, pp: 20, crit: 1.7 }, { name: 'Poudre dodo', category: 'status', acc: 75, pp: 15, effect: { status: 'sleep', chance: 1 } }],
+      electric: [{ name: 'Éclair', category: 'special', power: 40, acc: 100, pp: 30, effect: { status: 'paralysis', chance: .14 } }, { name: 'Étincelle', category: 'physical', power: 65, acc: 95, pp: 20, effect: { status: 'paralysis', chance: .22 } }, { name: 'Hâte', category: 'status', acc: 100, pp: 20, stat: { target: 'self', spd: 2 } }],
+      ice: [{ name: 'Vent glace', category: 'special', power: 55, acc: 95, pp: 20, stat: { target: 'foe', spd: -1 } }, { name: 'Laser glace', category: 'special', power: 80, acc: 90, pp: 10, effect: { status: 'freeze', chance: .12 } }, { name: 'Brume', category: 'status', acc: 100, pp: 10, weather: 'mist' }],
+      fighting: [{ name: 'Balayage', category: 'physical', power: 55, acc: 95, pp: 20 }, { name: 'Poing karaté', category: 'physical', power: 65, acc: 90, pp: 20, crit: 1.7 }, { name: 'Gonflette', category: 'status', acc: 100, pp: 20, stat: { target: 'self', atk: 1, def: 1 } }],
+      poison: [{ name: 'Dard-venin', category: 'physical', power: 35, acc: 100, pp: 30, effect: { status: 'poison', chance: .3 } }, { name: 'Bombe beurk', category: 'special', power: 75, acc: 90, pp: 10, effect: { status: 'poison', chance: .35 } }, { name: 'Gaz toxik', category: 'status', acc: 85, pp: 10, effect: { status: 'poison', chance: 1 } }],
+      ground: [{ name: 'Jet de sable', category: 'status', acc: 100, pp: 15, stat: { target: 'foe', accuracy: -1 } }, { name: 'Séisme', category: 'physical', power: 85, acc: 90, pp: 10 }, { name: 'Armure sol', category: 'status', acc: 100, pp: 20, stat: { target: 'self', def: 2 } }],
+      flying: [{ name: 'Tornade', category: 'special', power: 40, acc: 100, pp: 30 }, { name: 'Cru-Aile', category: 'physical', power: 65, acc: 95, pp: 20 }, { name: 'Vent arrière', category: 'status', acc: 100, pp: 15, stat: { target: 'self', spd: 2 } }],
+      psychic: [{ name: 'Choc mental', category: 'special', power: 50, acc: 100, pp: 25, effect: { confusion: .16 } }, { name: 'Psyko', category: 'special', power: 80, acc: 90, pp: 10, stat: { target: 'foe', spc: -1 } }, { name: 'Plénitude', category: 'status', acc: 100, pp: 20, stat: { target: 'self', spc: 2 } }],
+      bug: [{ name: 'Piqûre', category: 'physical', power: 50, acc: 100, pp: 20 }, { name: 'Taillade', category: 'physical', power: 65, acc: 95, pp: 20 }, { name: 'Toile', category: 'status', acc: 95, pp: 15, stat: { target: 'foe', spd: -1 } }],
+      rock: [{ name: 'Jet-pierres', category: 'physical', power: 50, acc: 90, pp: 20 }, { name: 'Éboulement', category: 'physical', power: 75, acc: 85, pp: 10, flinch: .2 }, { name: 'Tempête de sable', category: 'status', acc: 100, pp: 10, weather: 'sand' }],
+      ghost: [{ name: 'Léchouille', category: 'physical', power: 35, acc: 100, pp: 30, effect: { status: 'paralysis', chance: .2 } }, { name: 'Ball Ombre', category: 'special', power: 80, acc: 90, pp: 10, effect: { confusion: .14 } }, { name: 'Regard noir', category: 'status', acc: 100, pp: 10, stat: { target: 'foe', atk: -1, spc: -1 } }],
+      dragon: [{ name: 'Draco-Souffle', category: 'special', power: 60, acc: 95, pp: 20, effect: { status: 'paralysis', chance: .2 } }, { name: 'Colère', category: 'physical', power: 90, acc: 85, pp: 10, effect: { confusion: .25 } }, { name: 'Danse draco', category: 'status', acc: 100, pp: 20, stat: { target: 'self', atk: 1, spd: 1 } }],
+      dark: [{ name: 'Morsure', category: 'physical', power: 60, acc: 100, pp: 20, flinch: .18 }, { name: 'Feinte', category: 'physical', power: 65, acc: 100, pp: 15 }, { name: 'Provoc', category: 'status', acc: 100, pp: 15, stat: { target: 'foe', spc: -1 } }],
+      steel: [{ name: 'Griffe acier', category: 'physical', power: 50, acc: 95, pp: 25, stat: { target: 'self', atk: 1, chance: .18 } }, { name: 'Tête de fer', category: 'physical', power: 75, acc: 90, pp: 15, flinch: .18 }, { name: 'Mur de fer', category: 'status', acc: 100, pp: 15, stat: { target: 'self', def: 2 } }],
+      fairy: [{ name: 'Vent féerique', category: 'special', power: 40, acc: 100, pp: 30 }, { name: 'Éclat magique', category: 'special', power: 75, acc: 90, pp: 10 }, { name: 'Charme', category: 'status', acc: 100, pp: 20, stat: { target: 'foe', atk: -2 } }]
     };
 
     const els = {
-      setup: document.querySelector('#setup'), battle: document.querySelector('#battle'), dex: document.querySelector('#dex'), team1: document.querySelector('#team1'), team2: document.querySelector('#team2'), dexCount: document.querySelector('#dexCount'), setupNote: document.querySelector('#setupNote'), count1: document.querySelector('#count1'), count2: document.querySelector('#count2'),
-      search: document.querySelector('#search'), typeFilter: document.querySelector('#typeFilter'), targetPlayer: document.querySelector('#targetPlayer'), pickP1: document.querySelector('#pickP1'), pickP2: document.querySelector('#pickP2'), modeDuo: document.querySelector('#modeDuo'), modeSolo: document.querySelector('#modeSolo'), startBattle: document.querySelector('#startBattle'), randomTeams: document.querySelector('#randomTeams'), toggleShiny: document.querySelector('#toggleShiny'),
+      setup: document.querySelector('#setup'), battle: document.querySelector('#battle'), dex: document.querySelector('#dex'), team1: document.querySelector('#team1'), team2: document.querySelector('#team2'), team1Title: document.querySelector('#team1Title'), team2Title: document.querySelector('#team2Title'), dexCount: document.querySelector('#dexCount'), setupNote: document.querySelector('#setupNote'), count1: document.querySelector('#count1'), count2: document.querySelector('#count2'),
+      search: document.querySelector('#search'), typeFilter: document.querySelector('#typeFilter'), targetPlayer: document.querySelector('#targetPlayer'), pickP1: document.querySelector('#pickP1'), pickP2: document.querySelector('#pickP2'), modeDuo: document.querySelector('#modeDuo'), modeSolo: document.querySelector('#modeSolo'), modeStory: document.querySelector('#modeStory'), startBattle: document.querySelector('#startBattle'), randomTeams: document.querySelector('#randomTeams'), toggleShiny: document.querySelector('#toggleShiny'), storyPanel: document.querySelector('#storyPanel'), slotYoussef: document.querySelector('#slotYoussef'), slotYounes: document.querySelector('#slotYounes'), storySlotStatus: document.querySelector('#storySlotStatus'), storyTitle: document.querySelector('#storyTitle'), storyText: document.querySelector('#storyText'), storyObjective: document.querySelector('#storyObjective'), storySpeaker: document.querySelector('#storySpeaker'), storyDialogText: document.querySelector('#storyDialogText'), storyMap: document.querySelector('#storyMap'), adventureMap: document.querySelector('#adventureMap'), storyRewards: document.querySelector('#storyRewards'), storyCollection: document.querySelector('#storyCollection'), storyInventory: document.querySelector('#storyInventory'), storyPc: document.querySelector('#storyPc'), exploreWild: document.querySelector('#exploreWild'), healStoryTeam: document.querySelector('#healStoryTeam'), saveStory: document.querySelector('#saveStory'), exportSave: document.querySelector('#exportSave'), importSave: document.querySelector('#importSave'), saveFileInput: document.querySelector('#saveFileInput'), resetStory: document.querySelector('#resetStory'), moveUp: document.querySelector('#moveUp'), moveDown: document.querySelector('#moveDown'), moveLeft: document.querySelector('#moveLeft'), moveRight: document.querySelector('#moveRight'), inspectTile: document.querySelector('#inspectTile'),
       clear1: document.querySelector('#clear1'), clear2: document.querySelector('#clear2'), phaseBadge: document.querySelector('#phaseBadge'), turnLabel: document.querySelector('#turnLabel'), turnChip: document.querySelector('#turnChip'), turnHelpText: document.querySelector('#turnHelpText'), matchupHint: document.querySelector('#matchupHint'), dialog: document.querySelector('#dialog'), actions: document.querySelector('#actions'), bench: document.querySelector('#bench'), benchTitle: document.querySelector('#benchTitle'), backSetup: document.querySelector('#backSetup'),
       p1Name: document.querySelector('#p1Name'), p2Name: document.querySelector('#p2Name'), p1HpText: document.querySelector('#p1HpText'), p2HpText: document.querySelector('#p2HpText'), p1Hp: document.querySelector('#p1Hp'), p2Hp: document.querySelector('#p2Hp'), p1Types: document.querySelector('#p1Types'), p2Types: document.querySelector('#p2Types'), p1Flags: document.querySelector('#p1Flags'), p2Flags: document.querySelector('#p2Flags'), p1Sprite: document.querySelector('#p1Sprite'), p2Sprite: document.querySelector('#p2Sprite'), arena: document.querySelector('#arena')
     };
+
+    const SAVE_KEY = 'pixelMonSaveV2';
+    const SAVE_VERSION = 3;
+    const MAX_PARTY_SIZE = 6;
+    const MIN_BATTLE_TEAM_SIZE = 3;
+    const PC_BOX_COUNT = 8;
+    const PC_BOX_SIZE = 30;
+    const SHINY_RATE = 0.01;
+    const STORY_SLOTS = {
+      youssef: { id: 'youssef', hero: 'Youssef', rival: 'Younes' },
+      younes: { id: 'younes', hero: 'Younes', rival: 'Youssef' }
+    };
+    const DEFAULT_INVENTORY = { potion: 3, capsule: 6, antidote: 1, awakening: 1, focus: 1, money: 200 };
+    const INVENTORY_LABELS = { potion: 'Potions', capsule: 'Capsules', antidote: 'Antidotes', awakening: 'Réveils', focus: 'Concentrations', money: 'Crédits' };
+    const TYPE_LABELS = { normal: 'normal', fire: 'feu', water: 'eau', grass: 'plante', electric: 'électrik', ice: 'glace', fighting: 'combat', poison: 'poison', ground: 'sol', flying: 'vol', psychic: 'psy', bug: 'insecte', rock: 'roche', ghost: 'spectre', dragon: 'dragon', dark: 'ténèbres', steel: 'acier', fairy: 'fée' };
+    const CATEGORY_LABELS = { physical: 'physique', special: 'spéciale', status: 'statut' };
+    const STAT_LABELS = { atk: 'attaque', def: 'défense', spc: 'spécial', spd: 'vitesse', accuracy: 'précision' };
 
     let selected = { 1: [], 2: [] };
     let state = null;
@@ -798,14 +995,97 @@
     let nextShiny = false;
     let loadingExtra = false;
     let frenchNameCache = new Map();
+    let storyProgress = 0;
+    let storyCollection = [];
+    let storyPcBoxes = defaultPcBoxes();
+    let storyTrainerTeams = {};
+    let storyInventory = { ...DEFAULT_INVENTORY };
+    let adventure = { zone: 'bourg-pixel', x: 4, y: 6 };
+    let defeatedTrainers = [];
+    let activeStorySlot = 'youssef';
+    let storySlots = { youssef: defaultStorySlot(), younes: defaultStorySlot() };
+
+    const worldMap = [
+      '##########',
+      '#L..gg..E#',
+      '#...gg...#',
+      '#..####..#',
+      '#..g..g..#',
+      '#..gCCg..#',
+      '#....P...#',
+      '#..wwww..#',
+      '#........#',
+      '##########'
+    ];
+
+    const tileLegend = {
+      '#': { className: 'wall', icon: '■', solid: true, label: 'Mur naturel' },
+      '.': { className: 'path', icon: '·', label: 'Chemin' },
+      'g': { className: 'grass', icon: '♣', label: 'Hautes herbes' },
+      'w': { className: 'water', icon: '~', solid: true, label: 'Eau' },
+      'L': { className: 'lab', icon: '⌂', label: 'Labo du mentor' },
+      'C': { className: 'center', icon: '+', label: 'Centre Pixel' },
+      'P': { className: 'path', icon: '·', label: 'Place du village' },
+      'E': { className: 'exit', icon: '⇢', label: 'Route suivante' }
+    };
+
+    const npcs = [
+      { id: 'mentor', name: 'Orme', className: 'Mentor', x: 1, y: 1, icon: 'M', kind: 'dialog', text: 'Observe les types, gère tes PP, puis capture une créature affaiblie. Le vrai talent vient des choix, pas du hasard.' },
+      { id: 'rival-twin', name: 'Jumeau', className: 'Rival jumeau', x: 7, y: 2, icon: 'R', kind: 'trainer', chapter: 0, storyCritical: true, text: 'Tu veux quitter Bourg-Pixel ? Prouve que tu n\'es pas juste mon brouillon avec une coiffure différente.' },
+      { id: 'scout-lina', name: 'Lina Ortega', className: 'Scout', x: 2, y: 4, icon: 'S', kind: 'trainer', chapter: 1, storyCritical: true, text: 'Les hautes herbes apprennent vite aux dresseurs imprudents.' },
+      { id: 'champion-basalte', name: 'Basalte Haddad', className: 'Champion', x: 7, y: 4, icon: 'B', kind: 'trainer', chapter: 2, storyCritical: true, text: 'Sans préparation, la roche brise les équipes trop offensives.' },
+      { id: 'ash', name: 'Sacha', className: 'Dresseur légendaire', x: 4, y: 1, icon: 'A', kind: 'trainer', chapter: 0, team: ['p25', 'p1', 'p6'], reward: 'Casquette rouge', rewardItems: { capsule: 1, money: 90 }, text: 'Je veux voir si ton équipe a le feu d\'un vrai champion.' },
+      { id: 'misty', name: 'Ondine', className: 'Nageuse d\'arène', x: 5, y: 1, icon: 'O', kind: 'trainer', chapter: 1, team: ['p54', 'p120', 'p121'], reward: 'Charme aquatique', rewardItems: { potion: 1, money: 100 }, text: 'L\'eau gagne quand le rythme est précis.' },
+      { id: 'brock', name: 'Pierre', className: 'Éleveur rocheux', x: 6, y: 1, icon: 'P', kind: 'trainer', chapter: 2, team: ['p74', 'p95', 'p76'], reward: 'Pierre polie', rewardItems: { focus: 1, money: 120 }, text: 'La défense solide finit toujours par parler.' },
+      { id: 'jessie', name: 'Jessie', className: 'Voyou théâtral', x: 1, y: 2, icon: 'J', kind: 'trainer', chapter: 1, team: ['p41', 'p108', 'p24'], reward: 'Ruban violet', rewardItems: { antidote: 1, money: 80 }, text: 'Prépare-toi à un combat dramatique !' },
+      { id: 'james', name: 'James', className: 'Voyou chic', x: 2, y: 2, icon: 'J', kind: 'trainer', chapter: 1, team: ['p69', 'p109', 'p71'], reward: 'Rose bleue', rewardItems: { potion: 1, money: 80 }, text: 'Un duel élégant, ça ne se refuse pas.' },
+      { id: 'chase', name: 'Chase', className: 'Chiot policier', x: 3, y: 2, icon: 'C', kind: 'dialog', text: 'La sécurité d\'abord : garde une Potion avant de partir en route.' },
+      { id: 'marshall', name: 'Marcus', className: 'Chiot pompier', x: 4, y: 2, icon: 'F', kind: 'dialog', text: 'Si ça brûle, reste calme et utilise un Antidote.' },
+      { id: 'rubble', name: 'Ruben', className: 'Chiot chantier', x: 5, y: 2, icon: 'U', kind: 'dialog', text: 'Les rochers bloquent la route, mais pas les bons dresseurs.' },
+      { id: 'gamin-titouan', name: 'Titouan Lefèvre', className: 'Gamin', x: 6, y: 2, icon: 'G', kind: 'trainer', chapter: 0, team: ['p19', 'p10', 'p16'], reward: 'Goûter partagé', rewardItems: { potion: 1, money: 30 }, text: 'Mon équipe est petite, mais elle court vite !' },
+      { id: 'etudiante-sofia', name: 'Sofía Martín', className: 'Étudiante', x: 8, y: 2, icon: 'É', kind: 'trainer', chapter: 1, team: ['p63', 'p35', 'p43'], reward: 'Carnet tactique', rewardItems: { money: 95 }, text: 'J\'ai calculé trois ouvertures possibles.' },
+      { id: 'pokemaniac-mateo', name: 'Matéo Benali', className: 'Pokémaniac', x: 1, y: 4, icon: 'K', kind: 'trainer', chapter: 1, team: ['p132', 'p137', 'p133'], reward: 'Fiche rare', rewardItems: { capsule: 1, money: 110 }, text: 'Je connais toutes les formes rares, même les shiny !' },
+      { id: 'voyou-samir', name: 'Samir Cortés', className: 'Voyou', x: 3, y: 4, icon: 'V', kind: 'trainer', chapter: 1, team: ['p52', 'p88', 'p109'], reward: 'Butin rendu', rewardItems: { money: 130 }, text: 'Tu veux passer ? Il faudra mériter la ruelle.' },
+      { id: 'politicien-rene', name: 'René Al-Mansour', className: 'Politicien', x: 4, y: 4, icon: 'N', kind: 'dialog', text: 'Je promets plus de centres de soin, plus de routes, et moins de hautes herbes.' },
+      { id: 'policier-karim', name: 'Karim Vidal', className: 'Policier', x: 5, y: 4, icon: 'P', kind: 'trainer', chapter: 0, team: ['p58', 'p81', 'p52'], reward: 'Autorisation de route', rewardItems: { money: 100 }, text: 'Contrôle amical : montre-moi une équipe bien préparée.' },
+      { id: 'pompier-lola', name: 'Lola Santiago', className: 'Pompier', x: 6, y: 4, icon: 'F', kind: 'trainer', chapter: 1, team: ['p4', 'p37', 'p58'], reward: 'Extincteur miniature', rewardItems: { antidote: 1, money: 90 }, text: 'Le feu se respecte, surtout en combat.' },
+      { id: 'raider-yassine', name: 'Yassine Reyes', className: 'Raider Pat Patrouille', x: 8, y: 4, icon: 'Y', kind: 'trainer', chapter: 2, team: ['p59', 'p85', 'p26'], reward: 'Badge mission', rewardItems: { focus: 1, money: 140 }, text: 'Aucune mission n\'est trop dure quand l\'équipe reste soudée.' },
+      { id: 'foot-kylian', name: 'Kylian Mbappé', className: 'Footballeur', x: 1, y: 5, icon: '⚽', kind: 'trainer', chapter: 1, team: ['p135', 'p78', 'p85'], reward: 'Crampons éclair', rewardItems: { money: 180 }, text: 'La vitesse change tout, même dans l\'arène.' },
+      { id: 'foot-zinedine', name: 'Zinedine Zidane', className: 'Maestro du ballon', x: 2, y: 5, icon: 'Z', kind: 'dialog', text: 'Le contrôle, c\'est la première attaque invisible.' },
+      { id: 'basket-tony', name: 'Tony Parker', className: 'Basketteur', x: 5, y: 5, icon: '🏀', kind: 'trainer', chapter: 2, team: ['p106', 'p107', 'p68'], reward: 'Bandeau de meneur', rewardItems: { focus: 1, money: 170 }, text: 'Un bon changement de rythme ouvre toujours le terrain.' },
+      { id: 'gitane-mirela', name: 'Mirela Reyes', className: 'Voyageuse gitane', x: 6, y: 5, icon: 'M', kind: 'dialog', text: 'Les routes racontent des histoires à ceux qui prennent le temps d\'écouter.' },
+      { id: 'intolerant-gaston', name: 'Gaston Duval', className: 'Intolérant', x: 7, y: 5, icon: '!', kind: 'trainer', chapter: 2, team: ['p20', 'p57', 'p89'], reward: 'Excuses publiques', rewardItems: { money: 60 }, text: 'Je juge trop vite les autres. Si tu gagnes, je ravale mes préjugés.' },
+      { id: 'raider-ryder', name: 'Ryder', className: 'Chef de patrouille', x: 8, y: 5, icon: 'R', kind: 'dialog', text: 'Quand un ami appelle, toute l\'équipe répond.' },
+      { id: 'journaliste-nadia', name: 'Nadia Moreno', className: 'Journaliste', x: 1, y: 8, icon: 'N', kind: 'dialog', text: 'Je couvre la montée des jeunes dresseurs de Bourg-Pixel.' },
+      { id: 'artiste-ines', name: 'Inès Amaya', className: 'Artiste', x: 2, y: 8, icon: 'I', kind: 'dialog', text: 'Un shiny, c\'est une couleur qui raconte une autre version du même héros.' },
+      { id: 'imam-omar', name: 'Omar Haddouchi', className: 'Sage du quartier', x: 3, y: 8, icon: 'O', kind: 'dialog', text: 'La patience soigne plus de défaites qu\'une Potion.' },
+      { id: 'abuela-carmen', name: 'Carmen García', className: 'Grand-mère', x: 4, y: 8, icon: 'C', kind: 'dialog', text: 'Mange avant de partir. Même les champions ont besoin de force.' },
+      { id: 'rappeur-momo', name: 'Momo Khalifa', className: 'Rappeur', x: 5, y: 8, icon: 'M', kind: 'trainer', chapter: 1, team: ['p39', 'p52', 'p92'], reward: 'Rime locale', rewardItems: { money: 100 }, text: 'Mes phases frappent plus vite que tes attaques.' },
+      { id: 'danseuse-sara', name: 'Sara Jiménez', className: 'Danseuse', x: 6, y: 8, icon: 'S', kind: 'trainer', chapter: 1, team: ['p35', 'p39', 'p122'], reward: 'Pas de danse', rewardItems: { awakening: 1, money: 100 }, text: 'Le bon tempo peut esquiver la panique.' },
+      { id: 'chef-farid', name: 'Farid Dupont', className: 'Cuisinier', x: 7, y: 8, icon: 'F', kind: 'dialog', text: 'Une soupe chaude vaut parfois mieux qu\'un long discours.' },
+      { id: 'skye', name: 'Stella', className: 'Pilote aérienne', x: 8, y: 8, icon: 'S', kind: 'dialog', text: 'Depuis le ciel, on voit toujours une nouvelle route.' },
+      { id: 'haroun-rookie', name: 'Haroun', className: 'Petit frère rival', x: 8, y: 6, icon: 'H', kind: 'trainer', chapter: 3, storyCritical: true, team: ['p7', 'p4', 'p147'], text: 'J\'ai eu mon starter en retard, mais j\'ai pris des notes sur toutes vos erreurs. Il y avait beaucoup de pages.' },
+      { id: 'agent-nocturne', name: 'Nocturne', className: 'Agent', x: 7, y: 6, icon: 'N', kind: 'trainer', chapter: 4, storyCritical: true, team: ['p41', 'p92', 'p109'], text: 'Je vole des capsules pour financer mon manteau dramatique. Oui, le budget méchant est compliqué.' },
+      { id: 'haroun-master', name: 'Haroun', className: 'Maître de la Ligue', x: 8, y: 1, icon: 'H', kind: 'trainer', chapter: 5, storyCritical: true, team: ['p9', 'p6', 'p149'], text: 'Surprise : le petit frère a fini le tutoriel. Maintenant, il est le boss final.' }
+    ];
+
+    const storyChapters = [
+      { title: 'Chapitre 1 - Le départ', text: 'Un des jumeaux quitte Bourg-Pixel avec son premier compagnon. Son frère bloque la route avec une confiance beaucoup trop familiale.', objective: 'Objectif : choisis au moins 3 Pokémon, puis va défier ton rival jumeau près de la sortie.', opponent: 'Rival jumeau', team: ['p25', 'p16', 'p19'], reward: 'Badge Étincelle', rewardItems: { money: 120, capsule: 2 } },
+      { title: 'Chapitre 2 - Route des Herbes', text: 'Les hautes herbes cachent des créatures rapides. Apprends à utiliser les statuts et les changements défensifs.', objective: 'Objectif : marche dans les herbes, capture un Pokémon si possible, puis bats Scout Lina.', opponent: 'Scout Lina', team: ['p1', 'p10', 'p43'], reward: '3 Potions', rewardItems: { potion: 3, antidote: 1, money: 160 } },
+      { title: 'Chapitre 3 - Arène Rocheuse', text: 'Le champion local force les challengers à gérer les résistances, la météo et les améliorations de défense.', objective: 'Objectif : prépare des attaques eau/plante, puis provoque Champion Basalte.', opponent: 'Champion Basalte', team: ['p74', 'p95', 'p111'], reward: 'Badge Roc', rewardItems: { focus: 1, awakening: 1, money: 240 } },
+      { title: 'Chapitre 4 - Haroun Rattrape', text: 'Haroun, le petit frère, obtient enfin son starter. Il commence en retard, mais son discours de revanche est déjà niveau Ligue.', objective: 'Objectif : retrouve Haroun et teste sa première vraie équipe.', opponent: 'Petit frère rival Haroun', team: ['p7', 'p4', 'p147'], reward: 'Badge Fratrie', rewardItems: { capsule: 2, potion: 2, money: 220 } },
+      { title: 'Chapitre 5 - Ombres de Minuit', text: 'Une équipe rivale originale vole des capsules de soin. Gagne avec une stratégie propre, pas seulement la puissance.', objective: 'Objectif : nettoie les derniers combats bonus, puis cherche l\'Agent Nocturne.', opponent: 'Agent Nocturne', team: ['p41', 'p92', 'p109'], reward: 'Accès Ligue Pixel', rewardItems: { capsule: 4, potion: 2, money: 400 } },
+      { title: 'Chapitre 6 - Maître Haroun', text: 'Haroun a transformé son retard en entraînement secret. Salameche a grandi, les dragons sont arrivés, et le petit frère attend au sommet.', objective: 'Objectif : va défier Haroun, Maître de la Ligue Pixel.', opponent: 'Maître Haroun', team: ['p9', 'p6', 'p149'], reward: 'Titre de Champion Pixel', rewardItems: { money: 1000, focus: 2 } }
+    ];
 
     init();
 
     function init() {
+      loadGame();
       [...new Set(pokemon.flatMap(p => p.types))].sort().forEach(type => {
         const option = document.createElement('option');
         option.value = type;
-        option.textContent = type.toUpperCase();
+        option.textContent = typeLabel(type).toUpperCase();
         els.typeFilter.appendChild(option);
       });
       renderDex();
@@ -818,14 +1098,230 @@
       els.pickP2.addEventListener('click', () => setTargetPlayer(2));
       els.modeDuo.addEventListener('click', () => setGameMode('duo'));
       els.modeSolo.addEventListener('click', () => setGameMode('solo'));
+      els.modeStory.addEventListener('click', () => setGameMode('story'));
+      els.slotYoussef.addEventListener('click', () => switchStorySlot('youssef'));
+      els.slotYounes.addEventListener('click', () => switchStorySlot('younes'));
       els.startBattle.addEventListener('click', beginBattle);
       els.randomTeams.addEventListener('click', randomizeTeams);
       els.toggleShiny.addEventListener('click', toggleShinyMode);
       els.clear1.addEventListener('click', () => clearTeam(1));
       els.clear2.addEventListener('click', () => clearTeam(2));
       els.backSetup.addEventListener('click', backToSetup);
+      els.exploreWild.addEventListener('click', exploreWildEncounter);
+      els.healStoryTeam.addEventListener('click', healStoryTeam);
+      els.saveStory.addEventListener('click', () => {
+        saveGame();
+      note('Sauvegarde locale effectuée.');
+      });
+      els.exportSave.addEventListener('click', exportSaveFile);
+      els.importSave.addEventListener('click', () => els.saveFileInput.click());
+      els.saveFileInput.addEventListener('change', importSaveFile);
+      els.resetStory.addEventListener('click', resetStoryProgress);
+      els.moveUp.addEventListener('click', () => movePlayer(0, -1));
+      els.moveDown.addEventListener('click', () => movePlayer(0, 1));
+      els.moveLeft.addEventListener('click', () => movePlayer(-1, 0));
+      els.moveRight.addEventListener('click', () => movePlayer(1, 0));
+      els.inspectTile.addEventListener('click', inspectCurrentTile);
+      window.addEventListener('keydown', handleAdventureKey);
+      syncModeUi();
       loadExtraGenerations();
       loadFrenchNames();
+      renderStoryPanel();
+    }
+
+    function currentSaveData() {
+      if (gameMode === 'story') syncActiveStorySlot();
+      return {
+        version: SAVE_VERSION,
+        savedAt: new Date().toISOString(),
+        gameMode,
+        nextShiny,
+        activeStorySlot,
+        storySlots
+      };
+    }
+
+    function saveGame() {
+      localStorage.setItem(SAVE_KEY, JSON.stringify(currentSaveData()));
+    }
+
+    function loadGame() {
+      const raw = localStorage.getItem(SAVE_KEY);
+      if (raw) {
+        try {
+          applySaveData(JSON.parse(raw));
+          return;
+        } catch (error) {
+          console.warn('Sauvegarde V2 illisible', error);
+        }
+      }
+      storyProgress = Number(localStorage.getItem('pixelMonStoryChapter') || 0);
+      try {
+        storyCollection = JSON.parse(localStorage.getItem('pixelMonStoryCollection') || '[]');
+      } catch (error) {
+        storyCollection = [];
+      }
+      syncActiveStorySlot();
+    }
+
+    function applySaveData(save) {
+      if (!save || ![2, 3].includes(save.version)) throw new Error('Version de sauvegarde incompatible');
+      gameMode = ['duo', 'solo', 'story'].includes(save.gameMode) ? save.gameMode : 'duo';
+      nextShiny = Boolean(save.nextShiny);
+      if (save.version === 2) {
+        activeStorySlot = 'youssef';
+        storySlots = { youssef: sanitizeStorySlot(save), younes: defaultStorySlot() };
+        applyStorySlot(activeStorySlot);
+        return;
+      }
+      activeStorySlot = STORY_SLOTS[save.activeStorySlot] ? save.activeStorySlot : 'youssef';
+      storySlots = {
+        youssef: sanitizeStorySlot(save.storySlots && save.storySlots.youssef),
+        younes: sanitizeStorySlot(save.storySlots && save.storySlots.younes)
+      };
+      applyStorySlot(activeStorySlot);
+    }
+
+    function defaultStorySlot() {
+      return {
+        selected: { 1: [], 2: [] },
+        storyProgress: 0,
+        storyCollection: [],
+        storyPcBoxes: defaultPcBoxes(),
+        storyTrainerTeams: {},
+        storyInventory: { ...DEFAULT_INVENTORY },
+        adventure: { zone: 'bourg-pixel', x: 4, y: 6 },
+        defeatedTrainers: []
+      };
+    }
+
+    function sanitizeStorySlot(slot) {
+      const fallback = defaultStorySlot();
+      if (!slot || typeof slot !== 'object') return fallback;
+      return {
+        selected: sanitizeSelected(slot.selected),
+        storyProgress: Number.isFinite(slot.storyProgress) ? Math.max(0, Math.floor(slot.storyProgress)) : 0,
+        storyCollection: Array.isArray(slot.storyCollection) ? slot.storyCollection.filter(entry => entry && entry.key) : [],
+        storyPcBoxes: sanitizePcBoxes(slot.storyPcBoxes),
+        storyTrainerTeams: sanitizeTrainerTeams(slot.storyTrainerTeams),
+        storyInventory: sanitizeInventory(slot.storyInventory),
+        adventure: slot.adventure && Number.isFinite(slot.adventure.x) && Number.isFinite(slot.adventure.y) ? slot.adventure : fallback.adventure,
+        defeatedTrainers: Array.isArray(slot.defeatedTrainers) ? slot.defeatedTrainers : []
+      };
+    }
+
+    function syncActiveStorySlot() {
+      storySlots[activeStorySlot] = sanitizeStorySlot({ selected, storyProgress, storyCollection, storyPcBoxes, storyTrainerTeams, storyInventory, adventure, defeatedTrainers });
+    }
+
+    function applyStorySlot(slotId) {
+      const slot = sanitizeStorySlot(storySlots[slotId]);
+      storySlots[slotId] = slot;
+      selected = sanitizeSelected(slot.selected);
+      storyProgress = slot.storyProgress;
+      storyCollection = slot.storyCollection;
+      storyPcBoxes = slot.storyPcBoxes;
+      storyTrainerTeams = slot.storyTrainerTeams;
+      storyInventory = slot.storyInventory;
+      adventure = slot.adventure;
+      defeatedTrainers = slot.defeatedTrainers;
+    }
+
+    function switchStorySlot(slotId) {
+      if (!STORY_SLOTS[slotId] || activeStorySlot === slotId) return;
+      if (gameMode === 'story') syncActiveStorySlot();
+      activeStorySlot = slotId;
+      applyStorySlot(slotId);
+      gameMode = 'story';
+      saveGame();
+      syncModeUi();
+      renderTeams();
+      renderDex();
+      renderStoryPanel();
+      storySay('Narrateur', `Aventure de ${storyProfile().hero} chargée. ${storyProfile().rival} prépare déjà une remarque injuste.`);
+    }
+
+    function sanitizeInventory(value) {
+      const inventory = { ...DEFAULT_INVENTORY };
+      if (!value || typeof value !== 'object') return inventory;
+      Object.keys(inventory).forEach(key => {
+        if (Number.isFinite(value[key])) inventory[key] = Math.max(0, Math.floor(value[key]));
+      });
+      return inventory;
+    }
+
+    function defaultPcBoxes() {
+      return Array.from({ length: PC_BOX_COUNT }, () => []);
+    }
+
+    function sanitizePcBoxes(value) {
+      const boxes = defaultPcBoxes();
+      if (!Array.isArray(value)) return boxes;
+      value.slice(0, PC_BOX_COUNT).forEach((box, index) => {
+        if (!Array.isArray(box)) return;
+        boxes[index] = box.filter(entry => entry && entry.key && pokemonByKey(entry.key)).slice(0, PC_BOX_SIZE);
+      });
+      return boxes;
+    }
+
+    function sanitizeTrainerTeams(value) {
+      if (!value || typeof value !== 'object') return {};
+      return Object.fromEntries(Object.entries(value).map(([id, team]) => [id, Array.isArray(team) ? team.filter(entry => entry && entry.key && pokemonByKey(entry.key)).slice(0, MAX_PARTY_SIZE) : []]));
+    }
+
+    function sanitizeSelected(value) {
+      const fallback = { 1: [], 2: [] };
+      if (!value || !Array.isArray(value[1]) || !Array.isArray(value[2])) return fallback;
+      return {
+        1: value[1].filter(entry => entry && entry.key && pokemonByKey(entry.key)).slice(0, MAX_PARTY_SIZE),
+        2: value[2].filter(entry => entry && entry.key && pokemonByKey(entry.key)).slice(0, MAX_PARTY_SIZE)
+      };
+    }
+
+    function exportSaveFile() {
+      saveGame();
+      const blob = new Blob([JSON.stringify(currentSaveData(), null, 2)], { type: 'application/json' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = `pixel-mon-${storyProfile().hero.toLowerCase()}-save-v${SAVE_VERSION}.json`;
+      link.click();
+      URL.revokeObjectURL(link.href);
+      note('Sauvegarde exportée en JSON.');
+    }
+
+    function importSaveFile(event) {
+      const file = event.target.files && event.target.files[0];
+      event.target.value = '';
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          applySaveData(JSON.parse(String(reader.result)));
+          saveGame();
+          syncModeUi();
+          renderTeams();
+          renderDex();
+          renderStoryPanel();
+          note('Sauvegarde importée avec succès.');
+        } catch (error) {
+          note('Import impossible : fichier de sauvegarde invalide.');
+          console.warn('Import sauvegarde invalide', error);
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function syncModeUi() {
+      els.modeDuo.classList.toggle('active', gameMode === 'duo');
+      els.modeSolo.classList.toggle('active', gameMode === 'solo');
+      els.modeStory.classList.toggle('active', gameMode === 'story');
+      els.slotYoussef.classList.toggle('active', activeStorySlot === 'youssef');
+      els.slotYounes.classList.toggle('active', activeStorySlot === 'younes');
+      els.toggleShiny.textContent = `Aperçu : ${nextShiny ? 'shiny' : 'normal'}`;
+      els.storyPanel.classList.toggle('hidden', gameMode !== 'story');
+      els.pickP2.disabled = gameMode !== 'duo';
+      els.targetPlayer.querySelector('option[value="2"]').disabled = gameMode !== 'duo';
+      if (gameMode !== 'duo') setTargetPlayer(1, true);
     }
 
     async function loadFrenchNames() {
@@ -860,7 +1356,7 @@
     async function loadExtraGenerations() {
       if (loadingExtra) return;
       loadingExtra = true;
-      els.dexCount.textContent = 'chargement Gen 2/3/4...';
+      els.dexCount.textContent = 'chargement des générations 2, 3 et 4...';
       try {
         const ids = Array.from({ length: 342 }, (_, index) => index + 152);
         const results = await Promise.allSettled(ids.map(async (id) => {
@@ -888,7 +1384,7 @@
         renderDex();
       } catch (error) {
         loadingExtra = false;
-        els.dexCount.textContent = `${pokemon.length} Pokémon/formes - Gen 2/3/4 non chargee`;
+        els.dexCount.textContent = `${pokemon.length} Pokémon/formes - générations 2, 3 et 4 non chargées`;
         console.warn('Impossible de charger Gen 2/3/4', error);
         return;
       }
@@ -905,7 +1401,7 @@
       [...new Set(pokemon.flatMap(p => p.types))].sort().forEach(type => {
         const option = document.createElement('option');
         option.value = type;
-        option.textContent = type.toUpperCase();
+        option.textContent = typeLabel(type).toUpperCase();
         els.typeFilter.appendChild(option);
       });
       els.typeFilter.value = [...els.typeFilter.options].some(option => option.value === current) ? current : 'all';
@@ -913,13 +1409,14 @@
 
     function toggleShinyMode() {
       nextShiny = !nextShiny;
-      els.toggleShiny.textContent = `Apercu: ${nextShiny ? 'shiny' : 'normal'}`;
+      els.toggleShiny.textContent = `Aperçu : ${nextShiny ? 'shiny' : 'normal'}`;
+      saveGame();
       renderDex();
     }
 
     function setTargetPlayer(player, silent = false) {
-      if (gameMode === 'solo' && player === 2) {
-        note('En solo, choisis seulement ton equipe. L ordinateur remplira son equipe au lancement.');
+      if ((gameMode === 'solo' || gameMode === 'story') && player === 2) {
+        note(gameMode === 'story' ? 'En aventure, choisis seulement ton équipe. Le chapitre détermine l\'adversaire.' : 'En solo, choisis seulement ton équipe. L\'ordinateur remplira son équipe au lancement.');
         player = 1;
       }
       els.targetPlayer.value = String(player);
@@ -930,20 +1427,352 @@
     }
 
     function setGameMode(mode) {
+      const previousMode = gameMode;
+      if (previousMode === 'story' && mode !== 'story') syncActiveStorySlot();
       gameMode = mode;
+      if (mode === 'story' && previousMode !== 'story') applyStorySlot(activeStorySlot);
       els.modeDuo.classList.toggle('active', mode === 'duo');
       els.modeSolo.classList.toggle('active', mode === 'solo');
-      els.pickP2.disabled = mode === 'solo';
-      els.targetPlayer.querySelector('option[value="2"]').disabled = mode === 'solo';
-      if (mode === 'solo') {
+      els.modeStory.classList.toggle('active', mode === 'story');
+      els.storyPanel.classList.toggle('hidden', mode !== 'story');
+      els.pickP2.disabled = mode !== 'duo';
+      els.targetPlayer.querySelector('option[value="2"]').disabled = mode !== 'duo';
+      if (mode === 'solo' || mode === 'story') {
         selected[2] = [];
         setTargetPlayer(1, true);
-        note('Mode solo: choisis tes 3 Pokémon, puis l ordinateur prendra une equipe aleatoire.');
+        note(mode === 'story' ? `Mode aventure ${storyProfile().hero} : forme une équipe jusqu'à ${MAX_PARTY_SIZE} Pokémon pour affronter ${storyProfile().rival} et les autres rivaux.` : `Mode solo : choisis jusqu'à ${MAX_PARTY_SIZE} Pokémon, puis l'ordinateur prendra une équipe aléatoire.`);
       } else {
-        note('Mode 2 joueurs: choisis 3 Pokémon pour chaque joueur.');
+        note(`Mode 2 joueurs : choisis jusqu'à ${MAX_PARTY_SIZE} Pokémon pour chaque joueur.`);
       }
+      saveGame();
+      renderStoryPanel();
       renderTeams();
       renderDex();
+    }
+
+    function renderStoryPanel() {
+      const chapter = storyChapters[storyProgress % storyChapters.length];
+      const profile = storyProfile();
+      els.slotYoussef.classList.toggle('active', activeStorySlot === 'youssef');
+      els.slotYounes.classList.toggle('active', activeStorySlot === 'younes');
+      els.storySlotStatus.textContent = `Joueur : ${profile.hero} - Rival jumeau : ${profile.rival}`;
+      els.storyTitle.textContent = chapter.title;
+      els.storyText.textContent = `${chapter.text} Prochain adversaire : ${chapterOpponentName(chapter)}.`;
+      els.storyObjective.textContent = currentStoryObjective();
+      els.storyMap.innerHTML = storyChapters.map((entry, index) => `<div class="map-tile ${index === storyProgress % storyChapters.length ? 'active' : ''}" title="${entry.title}">${index < storyProgress ? '★' : index === storyProgress % storyChapters.length ? '◆' : '·'}</div>`).join('');
+      renderAdventureMap();
+      els.storyRewards.innerHTML = storyChapters.slice(0, storyProgress).map(entry => `<span class="story-chip">${entry.reward}</span>`).join('') || '<span class="story-chip">Aucun badge</span>';
+      const pcCount = storyPcBoxes.flat().length;
+      els.storyCollection.innerHTML = `<span class="story-chip">Collection : ${storyCollection.length} capture${storyCollection.length > 1 ? 's' : ''}</span><span class="story-chip">Équipe : ${selected[1].length}/${MAX_PARTY_SIZE}</span><span class="story-chip">PC : ${pcCount} Pokémon</span>` + storyCollection.slice(-5).map(entry => `<span class="story-chip">${displayName(pokemonByKey(entry.key)?.name || entry.key)}${entry.shiny ? ' shiny' : ''}</span>`).join('');
+      els.storyInventory.innerHTML = Object.entries(storyInventory).map(([key, value]) => `<span class="story-chip">${INVENTORY_LABELS[key] || key} : ${value}</span>`).join('');
+      renderPcBoxes();
+    }
+
+    function renderPcBoxes() {
+      const boxes = sanitizePcBoxes(storyPcBoxes);
+      storyPcBoxes = boxes;
+      els.storyPc.innerHTML = `<div class="story-chip">PC de ${storyProfile().hero} : clique un Pokémon pour le retirer si l'équipe a de la place. Dans l'équipe, clique un bouton PC pour déposer.</div>`;
+      boxes.forEach((box, boxIndex) => {
+        const wrapper = document.createElement('div');
+        wrapper.className = 'pc-box';
+        wrapper.innerHTML = `<div class="pc-box-title">Boîte ${boxIndex + 1} - ${box.length}/${PC_BOX_SIZE}</div>`;
+        const list = document.createElement('div');
+        list.className = 'pc-list';
+        if (box.length === 0) {
+          list.innerHTML = '<span class="story-chip">Vide</span>';
+        } else {
+          box.forEach((entry, entryIndex) => {
+            const mon = pokemonByKey(entry.key);
+            const button = document.createElement('button');
+            button.className = 'pc-chip';
+            button.type = 'button';
+            button.textContent = `${displayName(mon?.name || entry.key)}${entry.shiny ? ' shiny' : ''}`;
+            button.addEventListener('click', () => withdrawPcPokemon(boxIndex, entryIndex));
+            list.appendChild(button);
+          });
+        }
+        wrapper.appendChild(list);
+        els.storyPc.appendChild(wrapper);
+      });
+    }
+
+    function currentStoryObjective() {
+      if (storyProgress >= storyChapters.length) return 'Objectif : la Ligue Pixel est ouverte. Va frimer avec modération.';
+      const chapter = storyChapters[storyProgress % storyChapters.length];
+      const criticalNpc = npcs.find(npc => npc.storyCritical && npc.chapter === storyProgress && !defeatedTrainers.includes(npc.id));
+      if (criticalNpc) return chapter.objective;
+      return 'Objectif : explore Bourg-Pixel, parle aux PNJ et récupère des récompenses bonus.';
+    }
+
+    function storyProfile() {
+      return STORY_SLOTS[activeStorySlot] || STORY_SLOTS.youssef;
+    }
+
+    function chapterOpponentName(chapter) {
+      return chapter.opponent === 'Rival jumeau' ? `Rival jumeau ${storyProfile().rival}` : chapter.opponent;
+    }
+
+    function storySay(speaker, text) {
+      els.storySpeaker.textContent = speaker;
+      els.storyDialogText.textContent = text;
+      note(`${speaker} : ${text}`);
+    }
+
+    function renderAdventureMap() {
+      els.adventureMap.innerHTML = '';
+      worldMap.forEach((row, y) => [...row].forEach((tile, x) => {
+        const info = tileLegend[tile] || tileLegend['.'];
+        const npc = npcAt(x, y);
+        const cell = document.createElement('div');
+        cell.className = `world-tile ${info.className} ${npc ? 'npc' : ''} ${adventure.x === x && adventure.y === y ? 'player' : ''}`;
+        cell.title = npc ? npcDisplayName(npc) : info.label;
+        cell.textContent = adventure.x === x && adventure.y === y ? '●' : npc ? npc.icon : info.icon;
+        els.adventureMap.appendChild(cell);
+      }));
+    }
+
+    function handleAdventureKey(event) {
+      if (gameMode !== 'story' || state) return;
+      const keyMap = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] };
+      if (!keyMap[event.key]) return;
+      event.preventDefault();
+      movePlayer(...keyMap[event.key]);
+    }
+
+    function movePlayer(dx, dy) {
+      if (gameMode !== 'story') setGameMode('story');
+      if (state) return;
+      const nx = adventure.x + dx;
+      const ny = adventure.y + dy;
+      const tile = worldTile(nx, ny);
+      const info = tileLegend[tile] || tileLegend['.'];
+      const npc = npcAt(nx, ny);
+      if (npc) {
+        interactNpc(npc);
+        return;
+      }
+      if (info.solid) {
+        storySay('Carte', `${info.label} : impossible de passer. Même avec beaucoup de motivation.`);
+        return;
+      }
+      adventure.x = nx;
+      adventure.y = ny;
+      saveGame();
+      renderAdventureMap();
+      resolveTileStep(tile);
+    }
+
+    function inspectCurrentTile() {
+      const adjacentNpc = adjacentNpcs()[0];
+      if (adjacentNpc) {
+        interactNpc(adjacentNpc);
+        return;
+      }
+      const tile = worldTile(adventure.x, adventure.y);
+      const info = tileLegend[tile] || tileLegend['.'];
+      if (tile === 'C') {
+        healStoryTeam();
+        return;
+      }
+      if (tile === 'L') {
+        storySay('Labo du mentor', 'Affaiblis une créature sauvage, inflige un statut, puis lance une Capsule Capture. Oui, le buisson a signé une décharge.');
+        return;
+      }
+      if (tile === 'E') {
+        storySay('Sortie de Bourg-Pixel', storyProgress >= storyChapters.length ? 'La route de la Ligue Pixel est ouverte. Pense à marcher comme un champion, mais pas trop, ça glisse.' : currentStoryObjective());
+        return;
+      }
+      storySay('Carte', info.label);
+    }
+
+    function adjacentNpcs() {
+      return [[0, -1], [1, 0], [0, 1], [-1, 0]].map(([dx, dy]) => npcAt(adventure.x + dx, adventure.y + dy)).filter(Boolean);
+    }
+
+    function interactNpc(npc) {
+      if (npc.kind === 'dialog') {
+        storySay(npcDisplayName(npc), npc.text);
+        return;
+      }
+      if (selected[1].length < MIN_BATTLE_TEAM_SIZE) {
+        storySay(npcDisplayName(npc), `Prépare au moins ${MIN_BATTLE_TEAM_SIZE} Pokémon avant de me défier. Même les PNJ ont un règlement intérieur.`);
+        return;
+      }
+      if (storyProgress < npc.chapter) {
+        storySay(npcDisplayName(npc), 'Reviens après avoir avancé dans l\'aventure. Là, tu essaies de lire le chapitre 3 avant la page 2.');
+        return;
+      }
+      storySay(npcDisplayName(npc), npc.text);
+      beginTrainerBattle(npc);
+    }
+
+    function beginTrainerBattle(npc) {
+      selected[2] = trainerTeam(npc);
+      beginBattle({ trainerId: npc.id, trainerName: npcDisplayName(npc), storyChapter: npc.chapter, storyCritical: Boolean(npc.storyCritical), trainerReward: npc.reward, trainerRewardItems: npc.rewardItems, trainerWinText: trainerWinLine(npc) });
+    }
+
+    function trainerTeam(npc) {
+      const existing = storyTrainerTeams[npc.id];
+      if (existing && existing.length > 0) return existing.map(entry => ({ ...entry }));
+      const chapter = storyChapters[npc.chapter];
+      const keys = npc.team || chapter.team;
+      const generated = keys.map(key => pokemonEntry(key, Math.random() < SHINY_RATE)).filter(entry => pokemonByKey(entry.key));
+      storyTrainerTeams[npc.id] = generated;
+      saveGame();
+      return generated.map(entry => ({ ...entry }));
+    }
+
+    function npcDisplayName(npc) {
+      if (npc.id === 'rival-twin') return `${npc.className} ${storyProfile().rival}`;
+      return npc.className ? `${npc.className} ${npc.name}` : npc.name;
+    }
+
+    function trainerWinLine(npc) {
+      if (npc.id === 'rival-twin') return `${storyProfile().rival} range sa mauvaise foi dans sa poche. Elle dépasse encore un peu.`;
+      if (npc.id === 'scout-lina') return 'Lina note dans son carnet : ne plus sous-estimer quelqu\'un qui parle aux buissons.';
+      if (npc.id === 'champion-basalte') return 'Basalte admet que la roche a perdu. La roche refuse de commenter.';
+      if (npc.id === 'haroun-rookie') return 'Haroun célèbre sa défaite comme une bande-annonce : il promet que la suite aura plus de dragons.';
+      if (npc.id === 'haroun-master') return 'Haroun remet le titre avec un sourire immense. Le petit frère vient officiellement de devenir une légende familiale.';
+      if (npc.id === 'ash') return 'Sacha sourit : duel amical validé, intensité beaucoup trop élevée aussi.';
+      if (npc.id === 'intolerant-gaston') return 'Gaston ravale ses préjugés. C\'est visiblement plus difficile qu\'avaler une Potion.';
+      const lines = {
+        'Gamin': 'Le gamin promet une revanche après le goûter. Priorités respectables.',
+        'Étudiante': 'L\'étudiante recalcule tout et accuse la marge d\'erreur.',
+        'Pokémaniac': 'Le Pokémaniac te donne une fiche rare et te demande de ne pas la plastifier avec du fromage.',
+        'Voyou': 'Le voyou essaie de partir classe, trébuche sur sa propre menace.',
+        'Policier': 'Le policier valide ton contrôle technique de dresseur.',
+        'Pompier': 'Le pompier confirme qu\'aucun meuble n\'a brûlé. Victoire totale.',
+        'Footballeur': 'Le footballeur demande la VAR, mais le combat n\'avait pas de caméra.',
+        'Basketteur': 'Le basketteur annonce que ton dernier switch était un vrai dunk tactique.',
+        'Rappeur': 'Le rappeur perd le duel, mais garde la rime. C\'est déjà ça.',
+        'Danseuse': 'La danseuse s\'incline avec style. Même la défaite a du rythme.'
+      };
+      return lines[npc.className] || `${npcDisplayName(npc)} accepte la défaite avec une dignité presque crédible.`;
+    }
+
+    function npcAt(x, y) {
+      return npcs.find(npc => npc.x === x && npc.y === y && !defeatedTrainers.includes(npc.id) && (!Number.isFinite(npc.chapter) || storyProgress >= npc.chapter));
+    }
+
+    function resolveTileStep(tile) {
+      if (tile === 'g' && selected[1].length >= MIN_BATTLE_TEAM_SIZE && Math.random() < .28) {
+        note('Quelque chose bouge dans les hautes herbes...');
+        setTimeout(() => exploreWildEncounter(), 280);
+        return;
+      }
+      if (tile === 'C') storySay('Centre Pixel', 'Appuie sur OK pour soigner ton équipe. Le service est gratuit, le jugement aussi.');
+      else if (tile === 'L') storySay('Labo du mentor', 'Appuie sur OK pour obtenir un conseil. Qualité variable, moustache garantie.');
+      else if (tile === 'E') storySay('Sortie de Bourg-Pixel', 'La route suivante attend. Elle fait semblant d\'être calme.');
+      else storySay('Narrateur', 'Tu avances dans Bourg-Pixel. Quelqu\'un, quelque part, juge ta démarche.');
+    }
+
+    function worldTile(x, y) {
+      return worldMap[y] && worldMap[y][x] ? worldMap[y][x] : '#';
+    }
+
+    function saveStoryCollection() {
+      saveGame();
+      renderStoryPanel();
+    }
+
+    function pokemonEntry(key, shiny = false) {
+      return { key, shiny, variant: variantKey(key, shiny), uid: `${key}-${shiny ? 'shiny' : 'normal'}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}` };
+    }
+
+    function depositPartyMember(index) {
+      if (gameMode !== 'story' || state) return;
+      if (selected[1].length <= MIN_BATTLE_TEAM_SIZE) {
+        storySay('PC', `Garde au moins ${MIN_BATTLE_TEAM_SIZE} Pokémon dans ton équipe pour rester prêt au combat.`);
+        return;
+      }
+      const [entry] = selected[1].splice(index, 1);
+      if (!entry) return;
+      const boxIndex = firstAvailableBoxIndex();
+      if (boxIndex === -1) {
+        selected[1].splice(index, 0, entry);
+        storySay('PC', 'Toutes les boîtes sont pleines. Le PC tousse comme un vieux modem.');
+        return;
+      }
+      storyPcBoxes[boxIndex].push(entry);
+      saveGame();
+      renderTeams();
+      renderDex();
+      renderStoryPanel();
+      storySay('PC', `${displayName(pokemonByKey(entry.key)?.name || entry.key)} est envoyé dans la Boîte ${boxIndex + 1}.`);
+    }
+
+    function withdrawPcPokemon(boxIndex, entryIndex) {
+      if (gameMode !== 'story' || state) return;
+      if (selected[1].length >= MAX_PARTY_SIZE) {
+        storySay('PC', `Ton équipe est pleine (${MAX_PARTY_SIZE}/${MAX_PARTY_SIZE}). Dépose un Pokémon avant d'en retirer un.`);
+        return;
+      }
+      const box = storyPcBoxes[boxIndex];
+      if (!box || !box[entryIndex]) return;
+      const [entry] = box.splice(entryIndex, 1);
+      selected[1].push(entry);
+      saveGame();
+      renderTeams();
+      renderDex();
+      renderStoryPanel();
+      storySay('PC', `${displayName(pokemonByKey(entry.key)?.name || entry.key)} rejoint ton équipe.`);
+    }
+
+    function firstAvailableBoxIndex() {
+      return storyPcBoxes.findIndex(box => box.length < PC_BOX_SIZE);
+    }
+
+    function placeCapturedPokemon(entry) {
+      if (!storyCollection.some(item => item.uid === entry.uid)) storyCollection.push(entry);
+      if (selected[1].length < MAX_PARTY_SIZE) {
+        selected[1].push(entry);
+        return 'party';
+      }
+      const boxIndex = firstAvailableBoxIndex();
+      if (boxIndex === -1) return 'full-pc';
+      storyPcBoxes[boxIndex].push(entry);
+      return `box-${boxIndex + 1}`;
+    }
+
+    function exploreWildEncounter() {
+      if (gameMode !== 'story') setGameMode('story');
+      if (selected[1].length < MIN_BATTLE_TEAM_SIZE) {
+        storySay('Hautes herbes', `Choisis au moins ${MIN_BATTLE_TEAM_SIZE} compagnons avant d'explorer. Partir presque seul dans un buisson suspect, c'est une mauvaise biographie.`);
+        return;
+      }
+      const chapter = storyChapters[storyProgress % storyChapters.length];
+      const pool = pokemon.filter(mon => mon.id <= 151 && !mon.mega && !chapter.team.includes(mon.key));
+      const wild = shuffle(pool).find(mon => mon.types.some(type => chapter.text.toLowerCase().includes(type))) || shuffle(pool)[0];
+      const shiny = Math.random() < SHINY_RATE;
+      selected[2] = [pokemonEntry(wild.key, shiny)];
+      storySay('Hautes herbes', `${displayName(wild.name)} surgit ! Le buisson plaide non coupable.`);
+      beginBattle({ wild: true });
+    }
+
+    function healStoryTeam() {
+      if (gameMode !== 'story') setGameMode('story');
+      storySay('Centre Pixel', 'Ton équipe est soignée. La machine a fait bip-bip, donc scientifiquement tout va mieux.');
+      if (state) return;
+      renderStoryPanel();
+    }
+
+    function resetStoryProgress() {
+      storyProgress = 0;
+      storyCollection = [];
+      storyPcBoxes = defaultPcBoxes();
+      storyTrainerTeams = {};
+      storyInventory = { ...DEFAULT_INVENTORY };
+      selected = { 1: [], 2: [] };
+      adventure = { zone: 'bourg-pixel', x: 4, y: 6 };
+      defeatedTrainers = [];
+      localStorage.removeItem('pixelMonStoryChapter');
+      localStorage.removeItem('pixelMonStoryCollection');
+      syncActiveStorySlot();
+      saveGame();
+      renderStoryPanel();
+      renderTeams();
+      renderDex();
+      note(`Aventure de ${storyProfile().hero} remise à zéro.`);
     }
 
     function note(text) { els.setupNote.textContent = text; }
@@ -962,10 +1791,10 @@
         const pickedP2 = selected[2].some(entry => entry.variant === normalKey || entry.variant === shinyKey);
         const normalClass = `${selected[1].some(entry => entry.variant === normalKey) ? 'picked-p1' : ''} ${selected[2].some(entry => entry.variant === normalKey) ? 'picked-p2' : ''}`;
         const shinyClass = `${selected[1].some(entry => entry.variant === shinyKey) ? 'picked-p1' : ''} ${selected[2].some(entry => entry.variant === shinyKey) ? 'picked-p2' : ''}`;
-        card.className = `mon-card ${p.mega ? 'mega' : ''} ${nextShiny ? 'shiny' : ''} ${pickedP1 ? 'selected-p1' : ''} ${pickedP2 ? 'selected-p2' : ''} ${selected[target].length >= 3 ? 'full-team' : ''}`;
+        card.className = `mon-card ${p.mega ? 'mega' : ''} ${nextShiny ? 'shiny' : ''} ${pickedP1 ? 'selected-p1' : ''} ${pickedP2 ? 'selected-p2' : ''} ${selected[target].length >= MAX_PARTY_SIZE ? 'full-team' : ''}`;
         card.setAttribute('data-key', p.key);
         card.setAttribute('data-shiny', String(nextShiny));
-        card.innerHTML = `<img src="${sprite(p, nextShiny)}" alt="${p.name}"><strong>${displayName(p.name)}${nextShiny ? ' ✦' : ''}</strong>${typeTags(p.types)}<span class="tagline">${p.mega ? 'MEGA' : 'GEN ' + generationOf(p.id)}</span><small>HP ${p.hp} ATK ${p.atk}</small><div class="variant-actions"><button class="variant-btn ${normalClass}" type="button" data-key="${p.key}" data-shiny="false">Normal</button><button class="variant-btn shiny-choice ${shinyClass}" type="button" data-key="${p.key}" data-shiny="true">Shiny</button></div>`;
+        card.innerHTML = `<img src="${sprite(p, nextShiny)}" alt="${displayName(p.name)}"><strong>${displayName(p.name)}${nextShiny ? ' ✦' : ''}</strong>${typeTags(p.types)}<span class="tagline">${p.mega ? 'Méga-évolution' : 'Génération ' + generationOf(p.id)}</span><small>PV ${p.hp} Attaque ${p.atk}</small><div class="variant-actions"><button class="variant-btn ${normalClass}" type="button" data-key="${p.key}" data-shiny="false">Normal</button><button class="variant-btn shiny-choice ${shinyClass}" type="button" data-key="${p.key}" data-shiny="true">Shiny</button></div>`;
         els.dex.appendChild(card);
       });
     }
@@ -988,59 +1817,76 @@
       return null;
     }
 
-    function addPokemon(player, key, shiny) {
-      const variant = variantKey(key, shiny);
-      if (selected[player].some(entry => entry.variant === variant)) {
-        selected[player] = selected[player].filter(existing => existing.variant !== variant);
-        note(`Retire de l'equipe de ${playerName(player)}.`);
-      } else if (selected[player].length < 3) {
-        selected[player].push({ key, variant, shiny });
-        note(`${displayName(pokemonByKey(key).name)} ${shiny ? 'shiny ' : 'normal '}ajoute à ${playerName(player)}.`);
+    function addPokemon(player, key) {
+      if (selected[player].some(entry => entry.key === key)) {
+        selected[player] = selected[player].filter(existing => existing.key !== key);
+        note(`Retiré de l'équipe de ${playerName(player)}.`);
+      } else if (selected[player].length < MAX_PARTY_SIZE) {
+        const shiny = Math.random() < SHINY_RATE;
+        selected[player].push(pokemonEntry(key, shiny));
+        note(`${displayName(pokemonByKey(key).name)}${shiny ? ' shiny' : ''} ajouté à ${playerName(player)}.`);
       } else {
-        note(`Equipe de ${playerName(player)} pleine: retire un Pokémon ou vide l'equipe.`);
+        note(`Équipe de ${playerName(player)} pleine : maximum ${MAX_PARTY_SIZE} Pokémon.`);
       }
+      saveGame();
       renderTeams();
       renderDex();
     }
 
     function renderTeams() {
+      const profile = storyProfile();
+      els.team1Title.textContent = gameMode === 'story' ? profile.hero : 'Youssef';
+      els.team2Title.textContent = gameMode === 'story' ? `Rival : ${profile.rival}` : 'Younes';
+      els.pickP1.textContent = gameMode === 'story' ? `Ajouter à ${profile.hero}` : 'Ajouter à Youssef';
+      els.pickP2.textContent = gameMode === 'story' ? `Rival : ${profile.rival}` : 'Ajouter à Younes';
+      els.targetPlayer.querySelector('option[value="1"]').textContent = gameMode === 'story' ? profile.hero : 'Youssef';
+      els.targetPlayer.querySelector('option[value="2"]').textContent = gameMode === 'story' ? profile.rival : 'Younes';
       renderTeam(1, els.team1);
       renderTeam(2, els.team2);
-      els.count1.textContent = `${selected[1].length}/3`;
-      els.count2.textContent = gameMode === 'solo' ? 'IA' : `${selected[2].length}/3`;
-      els.startBattle.disabled = selected[1].length !== 3 || (gameMode === 'duo' && selected[2].length !== 3);
+      els.count1.textContent = `${selected[1].length}/${MAX_PARTY_SIZE}`;
+      els.count2.textContent = gameMode === 'story' ? profile.rival : gameMode === 'solo' ? 'Ordinateur' : `${selected[2].length}/${MAX_PARTY_SIZE}`;
+      els.startBattle.textContent = gameMode === 'story' ? 'Défier via la carte' : 'Commencer le combat';
+      els.startBattle.disabled = gameMode === 'story' || selected[1].length < MIN_BATTLE_TEAM_SIZE || (gameMode === 'duo' && selected[2].length < MIN_BATTLE_TEAM_SIZE);
     }
 
     function renderTeam(player, container) {
       container.innerHTML = '';
-      for (let i = 0; i < 3; i++) {
+      for (let i = 0; i < MAX_PARTY_SIZE; i++) {
         const entry = selected[player][i];
         const p = entry ? pokemonByKey(entry.key) : null;
         const slot = document.createElement('div');
         slot.className = 'team-slot';
-        slot.innerHTML = p ? `<img src="${sprite(p, entry.shiny)}" alt="${p.name}"><strong>${displayName(p.name)}${entry.shiny ? ' ✦' : ''}</strong>${typeTags(p.types)}${p.mega ? '<span class="tagline">MEGA</span>' : ''}` : `<strong>Slot ${i + 1}</strong> - vide`;
+        slot.innerHTML = p ? `<img src="${sprite(p, entry.shiny)}" alt="${displayName(p.name)}"><strong>${displayName(p.name)}${entry.shiny ? ' ✦' : ''}</strong>${typeTags(p.types)}${p.mega ? '<span class="tagline">Méga-évolution</span>' : ''}${gameMode === 'story' && player === 1 ? `<button class="primary" type="button" data-party-index="${i}">PC</button>` : ''}` : `<strong>Emplacement ${i + 1}</strong> - vide`;
+        const depositButton = slot.querySelector('[data-party-index]');
+        if (depositButton) depositButton.addEventListener('click', () => depositPartyMember(i));
         container.appendChild(slot);
       }
     }
 
     function clearTeam(player) {
       selected[player] = [];
-      note(`Equipe de ${playerName(player)} videe.`);
+      note(`Équipe de ${playerName(player)} vidée.`);
+      saveGame();
       renderTeams();
       renderDex();
     }
 
     function randomizeTeams() {
       const keys = shuffle(pokemon.map(p => p.key));
-      selected[1] = keys.slice(0, 3).map(key => ({ key, shiny: Math.random() < .2 })).map(entry => ({ ...entry, variant: variantKey(entry.key, entry.shiny) }));
-      selected[2] = keys.slice(3, 6).map(key => ({ key, shiny: Math.random() < .2 })).map(entry => ({ ...entry, variant: variantKey(entry.key, entry.shiny) }));
-      note(gameMode === 'solo' ? 'Ton equipe et celle de l ordinateur sont pretes. Lance le combat !' : 'Equipes aleatoires pretes. Lance le combat !');
+      selected[1] = keys.slice(0, MAX_PARTY_SIZE).map(key => pokemonEntry(key, Math.random() < SHINY_RATE));
+      selected[2] = keys.slice(MAX_PARTY_SIZE, MAX_PARTY_SIZE * 2).map(key => pokemonEntry(key, Math.random() < SHINY_RATE));
+      note(gameMode === 'solo' ? 'Ton équipe et celle de l\'ordinateur sont prêtes. Lance le combat !' : 'Équipes aléatoires prêtes. Lance le combat !');
+      saveGame();
       renderTeams();
       renderDex();
     }
 
-    function beginBattle() {
-      if (gameMode === 'solo' && selected[2].length !== 3) selected[2] = computerTeam();
+    function beginBattle(options = {}) {
+      if (gameMode === 'story' && !options.wild && !options.trainerId) {
+        note('En aventure, lance les combats depuis la carte : parle aux dresseurs ou marche dans les hautes herbes.');
+        return;
+      }
+      if (gameMode === 'solo' && selected[2].length < MIN_BATTLE_TEAM_SIZE) selected[2] = computerTeam();
       state = {
         teams: {
           1: selected[1].map(createFighter),
@@ -1052,39 +1898,66 @@
         over: false,
         round: 1,
         mode: gameMode,
-        aiQueued: false
+        aiQueued: false,
+        weather: null,
+        weatherTurns: 0,
+        items: {
+          1: gameMode === 'story' ? storyBattleItems() : { potion: 2, capsule: 0, antidote: 0, awakening: 0, focus: 1 },
+          2: { potion: gameMode === 'duo' ? 2 : 1, capsule: 0, antidote: 0, awakening: 0, focus: 1 }
+        },
+        storyChapter: Number.isFinite(options.storyChapter) ? options.storyChapter : gameMode === 'story' ? storyProgress % storyChapters.length : null,
+        wildEncounter: Boolean(options.wild),
+        trainerId: options.trainerId || null,
+        trainerName: options.trainerName || null,
+        storyCritical: Boolean(options.storyCritical),
+        trainerReward: options.trainerReward || null,
+        trainerRewardItems: options.trainerRewardItems || null,
+        trainerWinText: options.trainerWinText || null
       };
       document.body.classList.add('in-battle');
       els.setup.classList.add('hidden');
       els.battle.classList.remove('hidden');
       els.phaseBadge.textContent = 'Combat en cours';
       updateBattle();
-      setDialog(`${playerName(state.turn)} commence grace a sa vitesse !`);
+      setDialog(state.wildEncounter ? `${displayName(activeMon(2).name)} sauvage apparaît ! Affaiblis-le puis tente une capture.` : state.trainerName ? `${state.trainerName} lance le combat. ${playerName(state.turn)} agit en premier !` : gameMode === 'story' ? `${chapterOpponentName(storyChapters[state.storyChapter])} te défie. ${playerName(state.turn)} agit en premier !` : `${playerName(state.turn)} commence grâce à sa vitesse !`);
       maybeRunComputerTurn();
+    }
+
+    function storyBattleItems() {
+      return {
+        potion: storyInventory.potion,
+        capsule: storyInventory.capsule,
+        antidote: storyInventory.antidote,
+        awakening: storyInventory.awakening,
+        focus: storyInventory.focus
+      };
     }
 
     function computerTeam() {
       const humanKeys = new Set(selected[1].map(entry => entry.key));
-      return shuffle(pokemon.filter(mon => !humanKeys.has(mon.key)).map(mon => mon.key)).slice(0, 3).map(key => {
-        const shiny = Math.random() < .16;
-        return { key, shiny, variant: variantKey(key, shiny) };
+      return shuffle(pokemon.filter(mon => !humanKeys.has(mon.key)).map(mon => mon.key)).slice(0, MAX_PARTY_SIZE).map(key => {
+        const shiny = Math.random() < SHINY_RATE;
+        return pokemonEntry(key, shiny);
       });
     }
 
     function createFighter(entry) {
       const base = pokemonByKey(entry.key);
       const hpBoost = base.mega ? 3.25 : 3;
-      return { ...base, shiny: entry.shiny, maxHp: Math.round(base.hp * hpBoost), currentHp: Math.round(base.hp * hpBoost), moves: buildMoves(base), fainted: false, status: null, statusTurns: 0, confusionTurns: 0, flinch: false, guard: false };
+      return { ...base, shiny: entry.shiny, spc: Math.round((base.atk + base.def) / 2), maxHp: Math.round(base.hp * hpBoost), currentHp: Math.round(base.hp * hpBoost), moves: buildMoves(base), stages: { atk: 0, def: 0, spc: 0, spd: 0, accuracy: 0 }, fainted: false, status: null, statusTurns: 0, confusionTurns: 0, flinch: false, guard: false };
     }
 
     function buildMoves(mon) {
       const first = mon.types[0];
       const second = mon.types[1] || 'normal';
+      const primary = moveLibrary[first] || moveLibrary.normal;
+      const secondary = moveLibrary[second] || moveLibrary.normal;
+      const cloneMove = (move, type) => ({ ...move, type, ppLeft: move.pp || 10 });
       const moves = [
-        { name: moveNames[first][0], type: first, power: 42, acc: 96, effect: effectFor(first) },
-        { name: moveNames[first][1], type: first, power: 64, acc: 88, crit: 1.5, effect: effectFor(first) },
-        { name: moveNames[second][0], type: second, power: 46, acc: 94, effect: effectFor(second) },
-        { name: mon.mega ? 'Mega Impact' : 'Coup Critique', type: 'normal', power: mon.mega ? 76 : 54, acc: mon.mega ? 84 : 90, crit: mon.mega ? 1.65 : 1.45, flinch: .12 }
+        cloneMove(primary[0], first),
+        cloneMove(primary[1], first),
+        cloneMove(secondary[2] || secondary[0], second),
+        mon.mega ? { name: 'Méga-impact', type: 'normal', category: 'physical', power: 90, acc: 85, pp: 5, ppLeft: 5, crit: 1.65, flinch: .12 } : cloneMove(primary[2], first)
       ];
       if (mon.name === 'ditto') return [transformMove(), moves[0], moves[1], moves[3]];
       if (mon.name === 'mew') moves[3] = transformMove();
@@ -1092,7 +1965,7 @@
     }
 
     function transformMove() {
-      return { name: 'Transformation', type: 'psychic', power: 0, acc: 100, transform: true };
+      return { name: 'Transformation', type: 'psychic', category: 'status', power: 0, acc: 100, pp: 10, ppLeft: 10, transform: true };
     }
 
     function effectFor(type) {
@@ -1112,9 +1985,9 @@
       const p2 = activeMon(2);
       els.battle.classList.toggle('turn-p1', state.turn === 1);
       els.battle.classList.toggle('turn-p2', state.turn === 2);
-      els.turnLabel.textContent = state.over ? 'Combat termine' : `Tour de ${playerName(state.turn)}`;
-      els.turnChip.textContent = `J${state.turn}`;
-      els.turnHelpText.textContent = state.over ? 'Le combat est termine.' : `${playerName(state.turn)}: attaque ou change de Pokémon.`;
+      els.turnLabel.textContent = state.over ? 'Combat terminé' : `Tour de ${playerName(state.turn)}`;
+      els.turnChip.textContent = `Joueur ${state.turn}`;
+      els.turnHelpText.textContent = state.over ? 'Le combat est terminé.' : `${playerName(state.turn)} : attaque, objet, amélioration ou changement.`;
       updateMonUi(1, p1);
       updateMonUi(2, p2);
       renderActions();
@@ -1127,7 +2000,7 @@
       els[`p${player}Hp`].style.width = `${Math.max(0, mon.currentHp / mon.maxHp * 100)}%`;
       els[`p${player}Hp`].style.background = mon.currentHp / mon.maxHp < .25 ? '#d94242' : mon.currentHp / mon.maxHp < .5 ? '#f3d35b' : 'linear-gradient(90deg, #4db66d, #b8de48)';
       els[`p${player}Types`].innerHTML = typeTags(mon.types);
-      els[`p${player}Flags`].innerHTML = statusTags(mon);
+      els[`p${player}Flags`].innerHTML = statusTags(mon) + (state.weather ? `<span class="flag weather">${weatherLabel(state.weather)} ${state.weatherTurns}</span>` : '');
       els[`p${player}Sprite`].src = sprite(mon, mon.shiny);
       els[`p${player}Sprite`].classList.toggle('faint', mon.fainted);
     }
@@ -1142,13 +2015,13 @@
       const mon = activeMon(state.turn);
       const defender = activeMon(state.turn === 1 ? 2 : 1);
       const bestEff = Math.max(...mon.moves.map(move => effectiveness(move.type, defender.types)));
-      els.matchupHint.textContent = bestEff > 1 ? 'Une attaque est super efficace !' : bestEff === 0 ? 'Attention aux immunites.' : 'EFF x1 = degats normaux';
+      els.matchupHint.textContent = state.weather ? `Météo active : ${weatherLabel(state.weather)}. Certains types changent de puissance.` : bestEff > 1 ? 'Une attaque est super efficace !' : bestEff === 0 ? 'Attention aux immunités.' : 'Efficacité normale';
       mon.moves.forEach(move => {
         const eff = effectiveness(move.type, defender.types);
         const buttonClass = move.transform ? '' : eff > 1 ? 'effect-strong' : eff === 0 ? 'effect-zero' : eff < 1 ? 'effect-weak' : '';
         const btn = document.createElement('button');
         btn.className = `move-btn ${buttonClass}`;
-        btn.disabled = state.locked || isComputerTurn();
+        btn.disabled = state.locked || isComputerTurn() || move.ppLeft <= 0;
         btn.innerHTML = `<span class="move-name">${move.name}</span>${moveMeta(move, defender)}`;
         btn.addEventListener('click', () => useMove(move));
         els.actions.appendChild(btn);
@@ -1156,27 +2029,60 @@
       const guardBtn = document.createElement('button');
       guardBtn.className = 'move-btn effect-weak';
       guardBtn.disabled = state.locked || isComputerTurn();
-      guardBtn.innerHTML = '<span class="move-name">Garde DS</span><span class="move-meta">Reduit les degats du prochain coup et temporise les statuts.</span>';
+      guardBtn.innerHTML = '<span class="move-name">Garde</span><span class="move-meta">Réduit les dégâts du prochain coup et temporise les statuts.</span>';
       guardBtn.addEventListener('click', guardTurn);
       els.actions.appendChild(guardBtn);
+      if (state.wildEncounter && state.turn === 1) {
+        const captureBtn = document.createElement('button');
+        captureBtn.className = 'move-btn effect-strong';
+        captureBtn.disabled = state.locked || isComputerTurn() || state.items[1].capsule <= 0;
+        captureBtn.innerHTML = `<span class="move-name">Capsule Capture</span><span class="move-meta">Stock ${state.items[1].capsule} - chance ${Math.round(captureChance(activeMon(2)) * 100)} %.</span>`;
+        captureBtn.addEventListener('click', tryCapture);
+        els.actions.appendChild(captureBtn);
+      }
+      const potionBtn = document.createElement('button');
+      potionBtn.className = 'move-btn effect-strong';
+      potionBtn.disabled = state.locked || isComputerTurn() || state.items[state.turn].potion <= 0 || mon.currentHp >= mon.maxHp;
+      potionBtn.innerHTML = `<span class="move-name">Potion</span><span class="move-meta">Stock ${state.items[state.turn].potion} - soigne 35 % des PV max.</span>`;
+      potionBtn.addEventListener('click', usePotion);
+      els.actions.appendChild(potionBtn);
+      const focusBtn = document.createElement('button');
+      focusBtn.className = 'move-btn effect-weak';
+      focusBtn.disabled = state.locked || isComputerTurn() || state.items[state.turn].focus <= 0;
+      focusBtn.innerHTML = `<span class="move-name">Concentration tactique</span><span class="move-meta">Stock ${state.items[state.turn].focus} - attaque, spécial et vitesse +1.</span>`;
+      focusBtn.addEventListener('click', useFocusItem);
+      els.actions.appendChild(focusBtn);
+      const antidoteBtn = document.createElement('button');
+      antidoteBtn.className = 'move-btn effect-weak';
+      antidoteBtn.disabled = state.locked || isComputerTurn() || state.items[state.turn].antidote <= 0 || !['poison', 'burn'].includes(mon.status);
+      antidoteBtn.innerHTML = `<span class="move-name">Antidote</span><span class="move-meta">Stock ${state.items[state.turn].antidote} - soigne poison ou brûlure.</span>`;
+      antidoteBtn.addEventListener('click', useAntidote);
+      els.actions.appendChild(antidoteBtn);
+      const awakeningBtn = document.createElement('button');
+      awakeningBtn.className = 'move-btn effect-weak';
+      awakeningBtn.disabled = state.locked || isComputerTurn() || state.items[state.turn].awakening <= 0 || !['sleep', 'freeze'].includes(mon.status);
+      awakeningBtn.innerHTML = `<span class="move-name">Réveil</span><span class="move-meta">Stock ${state.items[state.turn].awakening} - soigne sommeil ou gel.</span>`;
+      awakeningBtn.addEventListener('click', useAwakening);
+      els.actions.appendChild(awakeningBtn);
     }
 
     function moveMeta(move, defender) {
-      if (move.transform) return '<span class="move-meta">Copie l adversaire: apparence, types, stats et attaques.</span>';
+      if (move.transform) return '<span class="move-meta">Copie l\'adversaire : apparence, types, stats et attaques.</span>';
       const eff = effectiveness(move.type, defender.types);
       const effClass = eff > 1 ? 'effect-good' : eff === 0 ? 'effect-none' : eff < 1 ? 'effect-bad' : '';
       const effText = eff === 0 ? 'x0' : eff === 1 ? 'x1' : `x${eff}`;
-      return `<span class="move-meta"><span class="type ${move.type}">${move.type}</span> PWR ${move.power} ACC ${move.acc} <span class="${effClass}">EFF ${effText}</span>${effectText(move)}</span>`;
+      const power = move.category === 'status' ? 'statut' : `puissance ${move.power}`;
+      return `<span class="move-meta"><span class="type ${move.type}">${typeLabel(move.type)}</span> ${categoryLabel(move.category)} ${power} précision ${move.acc} PP ${move.ppLeft}/${move.pp} <span class="${effClass}">efficacité ${effText}</span>${effectText(move)}</span>`;
     }
 
     function renderBench() {
       els.bench.innerHTML = '';
-      els.benchTitle.textContent = state.over ? 'Fin du combat' : `Equipe de ${playerName(state.turn)}`;
+      els.benchTitle.textContent = state.over ? 'Fin du combat' : `Équipe de ${playerName(state.turn)}`;
       state.teams[state.turn].forEach((mon, index) => {
         const btn = document.createElement('button');
         btn.className = `switch-btn ${index === state.active[state.turn] ? 'active-mon' : ''} ${mon.fainted ? 'ko' : ''}`;
         btn.disabled = state.locked || isComputerTurn() || mon.fainted || index === state.active[state.turn] || state.over;
-        btn.innerHTML = `<strong>${displayName(mon.name)}</strong><br>${index === state.active[state.turn] ? 'ACTIF - ' : ''}${mon.fainted ? 'K.O.' : `HP ${Math.max(0, Math.ceil(mon.currentHp))}/${mon.maxHp}`}`;
+        btn.innerHTML = `<strong>${displayName(mon.name)}</strong><br>${index === state.active[state.turn] ? 'ACTIF - ' : ''}${mon.fainted ? 'K.O.' : `PV ${Math.max(0, Math.ceil(mon.currentHp))}/${mon.maxHp}`}`;
         btn.addEventListener('click', () => switchPokemon(index));
         els.bench.appendChild(btn);
       });
@@ -1184,6 +2090,10 @@
 
     function useMove(move) {
       if (state.locked || state.over) return;
+      if (move.ppLeft <= 0) {
+        setDialog(`${move.name} n'a plus de points de pouvoir.`);
+        return;
+      }
       state.locked = true;
       const attackerPlayer = state.turn;
       const defenderPlayer = attackerPlayer === 1 ? 2 : 1;
@@ -1191,15 +2101,20 @@
       const defender = activeMon(defenderPlayer);
       attacker.guard = false;
       if (checkActionBlocked(attacker, attackerPlayer)) return;
+      move.ppLeft -= 1;
       if (move.transform) {
         transformIntoOpponent(attackerPlayer, defenderPlayer, attacker, defender);
+        return;
+      }
+      if (move.category === 'status') {
+        useStatusMove(move, attackerPlayer, defenderPlayer, attacker, defender);
         return;
       }
       animateAttack(attackerPlayer);
       setDialog(`${displayName(attacker.name)} utilise ${move.name} !`);
       setTimeout(() => {
-        if (Math.random() * 100 > move.acc) {
-          setDialog('Mais ca rate !');
+        if (Math.random() * 100 > move.acc * stageMultiplier(attacker.stages.accuracy)) {
+        setDialog('Mais ça rate !');
           finishTurn();
           return;
         }
@@ -1207,19 +2122,22 @@
         const stab = attacker.types.includes(move.type) ? 1.25 : 1;
         const crit = Math.random() < .12 ? (move.crit || 1.5) : 1;
         const variance = .86 + Math.random() * .22;
-        const burnDrop = attacker.status === 'burn' && !['fire','special'].includes(move.type) ? .72 : 1;
+        const burnDrop = attacker.status === 'burn' && move.category === 'physical' ? .72 : 1;
         const guardDrop = defender.guard ? .52 : 1;
-        const raw = (((attacker.atk * burnDrop * move.power) / Math.max(18, defender.def)) / 3 + 9) * eff * stab * crit * variance * guardDrop;
+        const attackStat = (move.category === 'special' ? attacker.spc : attacker.atk) * stageMultiplier(move.category === 'special' ? attacker.stages.spc : attacker.stages.atk) * burnDrop;
+        const defenseStat = (move.category === 'special' ? defender.spc : defender.def) * stageMultiplier(move.category === 'special' ? defender.stages.spc : defender.stages.def);
+        const raw = (((attackStat * move.power) / Math.max(18, defenseStat)) / 3 + 9) * eff * stab * crit * variance * guardDrop * weatherMultiplier(move.type);
         const damage = eff === 0 ? 0 : Math.max(1, Math.round(raw));
         defender.currentHp = Math.max(0, defender.currentHp - damage);
         animateHit(defenderPlayer);
         spawnImpact(defenderPlayer);
         if (damage > 0) maybeApplyMoveEffect(move, defender, defenderPlayer);
+        if (damage > 0 && move.stat) applyStatChanges(move.stat, attacker, defender);
         updateBattle();
-        let extra = eff > 1 ? ' C est super efficace !' : eff === 0 ? ' Aucun effet !' : eff < 1 ? ' Ce n est pas tres efficace...' : '';
+        let extra = eff > 1 ? ' C\'est super efficace !' : eff === 0 ? ' Aucun effet !' : eff < 1 ? ' Ce n\'est pas très efficace...' : '';
         if (crit > 1) extra += ' Coup critique !';
         if (defender.guard) extra += ' La garde amortit le choc !';
-        setDialog(`J${attackerPlayer}: ${displayName(attacker.name)} inflige ${damage} degats.${extra}`);
+        setDialog(`Joueur ${attackerPlayer} : ${displayName(attacker.name)} inflige ${damage} dégâts.${extra}`);
         defender.guard = false;
         if (defender.currentHp <= 0) {
           defender.fainted = true;
@@ -1228,6 +2146,169 @@
           finishTurn(true);
         }
       }, 650);
+    }
+
+    function useStatusMove(move, attackerPlayer, defenderPlayer, attacker, defender) {
+      animateCharge(attackerPlayer);
+      setDialog(`${displayName(attacker.name)} utilise ${move.name} !`);
+      setTimeout(() => {
+        if (Math.random() * 100 > move.acc * stageMultiplier(attacker.stages.accuracy)) {
+          setDialog('Mais ça rate !');
+          finishTurn();
+          return;
+        }
+        let result = '';
+        if (move.weather) result = setWeather(move.weather);
+        if (move.stat) result += applyStatChanges(move.stat, attacker, defender);
+        if (move.effect) {
+          const beforeStatus = defender.status;
+          maybeApplyMoveEffect({ ...move, effect: { ...move.effect, chance: move.effect.chance ?? 1 } }, defender, defenderPlayer);
+          if (!beforeStatus && defender.status) result += ` ${displayName(defender.name)} subit ${statusLabel(defender.status)}.`;
+          if (defender.confusionTurns > 0) result += ` ${displayName(defender.name)} est confus.`;
+        }
+        updateBattle();
+        setDialog(result.trim() || `${move.name} modifie le rythme du combat.`);
+        finishTurn(true);
+      }, 620);
+    }
+
+    function usePotion() {
+      if (state.locked || state.over) return;
+      const player = state.turn;
+      const mon = activeMon(player);
+      if (state.items[player].potion <= 0 || mon.currentHp >= mon.maxHp) return;
+      state.locked = true;
+      consumeBattleItem(player, 'potion');
+      const heal = Math.round(mon.maxHp * .35);
+      mon.currentHp = Math.min(mon.maxHp, mon.currentHp + heal);
+      animateCharge(player);
+      updateBattle();
+      setDialog(`${playerName(player)} utilise une Potion. ${displayName(mon.name)} récupère ${heal} PV.`);
+      finishTurn(false);
+    }
+
+    function useFocusItem() {
+      if (state.locked || state.over) return;
+      const player = state.turn;
+      const mon = activeMon(player);
+      if (state.items[player].focus <= 0) return;
+      state.locked = true;
+      consumeBattleItem(player, 'focus');
+      applyStage(mon, 'atk', 1);
+      applyStage(mon, 'spc', 1);
+      applyStage(mon, 'spd', 1);
+      animateCharge(player);
+      updateBattle();
+      setDialog(`${playerName(player)} utilise Concentration tactique. ${displayName(mon.name)} devient plus dangereux.`);
+      finishTurn(false);
+    }
+
+    function useAntidote() {
+      if (state.locked || state.over) return;
+      const player = state.turn;
+      const mon = activeMon(player);
+      if (state.items[player].antidote <= 0 || !['poison', 'burn'].includes(mon.status)) return;
+      state.locked = true;
+      consumeBattleItem(player, 'antidote');
+      const oldStatus = statusLabel(mon.status);
+      mon.status = null;
+      mon.statusTurns = 0;
+      animateCharge(player);
+      updateBattle();
+      setDialog(`${playerName(player)} utilise un Antidote. ${displayName(mon.name)} n'est plus affecté par ${oldStatus}.`);
+      finishTurn(false);
+    }
+
+    function useAwakening() {
+      if (state.locked || state.over) return;
+      const player = state.turn;
+      const mon = activeMon(player);
+      if (state.items[player].awakening <= 0 || !['sleep', 'freeze'].includes(mon.status)) return;
+      state.locked = true;
+      consumeBattleItem(player, 'awakening');
+      const oldStatus = statusLabel(mon.status);
+      mon.status = null;
+      mon.statusTurns = 0;
+      animateCharge(player);
+      updateBattle();
+      setDialog(`${playerName(player)} utilise un Réveil. ${displayName(mon.name)} se libère de ${oldStatus}.`);
+      finishTurn(false);
+    }
+
+    function consumeBattleItem(player, item) {
+      state.items[player][item] = Math.max(0, state.items[player][item] - 1);
+      if (state.mode === 'story' && player === 1) {
+        storyInventory[item] = Math.max(0, storyInventory[item] - 1);
+        saveGame();
+      }
+    }
+
+    function tryCapture() {
+      if (state.locked || state.over || !state.wildEncounter || state.turn !== 1) return;
+      if (state.items[1].capsule <= 0) {
+        setDialog('Tu n\'as plus de Capsule Capture.');
+        return;
+      }
+      state.locked = true;
+      const wild = activeMon(2);
+      consumeBattleItem(1, 'capsule');
+      animateCharge(1);
+      setDialog(`Tu lances une Capsule Capture sur ${displayName(wild.name)}...`);
+      setTimeout(() => {
+        if (Math.random() < captureChance(wild)) {
+          const entry = { ...pokemonEntry(wild.key, wild.shiny), at: Date.now() };
+          const destination = placeCapturedPokemon(entry);
+          saveStoryCollection();
+          state.over = true;
+          state.locked = false;
+          els.phaseBadge.textContent = 'Capture réussie';
+          updateBattle();
+          const destinationText = destination === 'party' ? 'Il rejoint ton équipe.' : destination === 'full-pc' ? 'Mais le PC est plein : il reste seulement dans la collection.' : `Il est envoyé dans la ${destination.replace('box-', 'Boîte ')}.`;
+          setDialog(`${displayName(wild.name)} est capturé ! ${destinationText}`);
+          return;
+        }
+        setDialog(`${displayName(wild.name)} résiste à la capsule !`);
+        finishTurn(false);
+      }, 820);
+    }
+
+    function captureChance(mon) {
+      const hpFactor = 1 - (mon.currentHp / mon.maxHp);
+      const statusBonus = mon.status || mon.confusionTurns > 0 ? .18 : 0;
+      const rarePenalty = mon.mega || mon.id > 140 ? -.12 : 0;
+      return Math.max(.12, Math.min(.88, .22 + hpFactor * .48 + statusBonus + rarePenalty));
+    }
+
+    function applyStatChanges(stat, attacker, defender) {
+      const target = stat.target === 'self' ? attacker : defender;
+      const label = target === attacker ? displayName(attacker.name) : displayName(defender.name);
+      Object.entries(stat).forEach(([key, value]) => {
+        if (key !== 'target' && key !== 'chance' && Math.random() < (stat.chance || 1)) applyStage(target, key, value);
+      });
+      return ` ${label} voit ses stats changer.`;
+    }
+
+    function applyStage(mon, stat, delta) {
+      mon.stages[stat] = Math.max(-6, Math.min(6, (mon.stages[stat] || 0) + delta));
+    }
+
+    function stageMultiplier(stage) {
+      return stage >= 0 ? (2 + stage) / 2 : 2 / (2 - stage);
+    }
+
+    function setWeather(weather) {
+      state.weather = weather;
+      state.weatherTurns = 5;
+      return ` Météo : ${weatherLabel(weather)} pendant 5 tours.`;
+    }
+
+    function weatherMultiplier(type) {
+      if (!state || !state.weather) return 1;
+      if (state.weather === 'rain') return type === 'water' ? 1.25 : type === 'fire' ? .75 : 1;
+      if (state.weather === 'sun') return type === 'fire' ? 1.25 : type === 'water' ? .75 : 1;
+      if (state.weather === 'mist') return ['ice','fairy','psychic'].includes(type) ? 1.12 : 1;
+      if (state.weather === 'sand') return type === 'rock' || type === 'ground' || type === 'steel' ? 1.12 : 1;
+      return 1;
     }
 
     function transformIntoOpponent(attackerPlayer, defenderPlayer, attacker, defender) {
@@ -1258,7 +2339,7 @@
         attacker.currentHp = Math.max(1, Math.round(attacker.maxHp * hpRatio));
         updateBattle();
         spawnImpact(attackerPlayer);
-        setDialog(`${displayName(original.name)} prend l apparence de ${displayName(defender.name)} !`);
+        setDialog(`${displayName(original.name)} prend l'apparence de ${displayName(defender.name)} !`);
         finishTurn(true);
       }, 720);
     }
@@ -1291,7 +2372,25 @@
         state.locked = false;
         const winner = player === 1 ? 2 : 1;
         els.phaseBadge.textContent = `${playerName(winner)} gagne !`;
-        setDialog(`Victoire de ${playerName(winner)} !`);
+        if (state.wildEncounter && winner === 1) {
+          setDialog(`${displayName(activeMon(2).name)} sauvage est K.O. La capture n'est plus possible.`);
+        } else if (state.mode === 'story' && winner === 1) {
+          const chapter = storyChapters[state.storyChapter];
+          if (state.trainerId && !defeatedTrainers.includes(state.trainerId)) {
+            defeatedTrainers.push(state.trainerId);
+            if (state.storyCritical) grantChapterReward(chapter);
+            else grantTrainerReward(state.trainerRewardItems);
+          }
+          if (state.storyCritical) storyProgress = Math.max(storyProgress, Math.min(state.storyChapter + 1, storyChapters.length));
+          saveGame();
+          renderStoryPanel();
+          const rewardText = state.storyCritical ? `Tu obtiens ${chapter.reward}. ${state.trainerName || chapter.opponent} ne bloquera plus cette route.` : `Tu obtiens ${state.trainerReward || 'une récompense locale'} auprès de ${state.trainerName || chapter.opponent}.`;
+          const winText = state.trainerWinText || 'Le public imaginaire applaudit poliment.';
+          setDialog(`Victoire ! ${rewardText} ${winText}`);
+          storySay('Après-combat', `${rewardText} ${winText}`);
+        } else {
+          setDialog(`Victoire de ${playerName(winner)} !`);
+        }
         updateBattle();
         return;
       }
@@ -1301,6 +2400,18 @@
         setDialog(`${playerName(player)} envoie ${displayName(activeMon(player).name)} !`);
         finishTurn(false);
       }, 900);
+    }
+
+    function grantChapterReward(chapter) {
+      Object.entries(chapter.rewardItems || {}).forEach(([key, amount]) => {
+        storyInventory[key] = Math.max(0, (storyInventory[key] || 0) + amount);
+      });
+    }
+
+    function grantTrainerReward(rewardItems) {
+      Object.entries(rewardItems || { money: 40 }).forEach(([key, amount]) => {
+        storyInventory[key] = Math.max(0, (storyInventory[key] || 0) + amount);
+      });
     }
 
     function finishTurn(applyEndEffects = true) {
@@ -1317,15 +2428,19 @@
         }
         state.turn = state.turn === 1 ? 2 : 1;
         if (state.turn === 1) state.round += 1;
+        if (state.turn === 1 && state.weatherTurns > 0) {
+          state.weatherTurns -= 1;
+          if (state.weatherTurns <= 0) state.weather = null;
+        }
         state.locked = false;
         updateBattle();
-        setDialog(`Round ${state.round}. A J${state.turn} de jouer.`);
+        setDialog(`Manche ${state.round}. À ${playerName(state.turn)} de jouer.`);
         maybeRunComputerTurn();
       }, 900);
     }
 
     function isComputerTurn() {
-      return state && state.mode === 'solo' && state.turn === 2 && !state.over;
+      return state && (state.mode === 'solo' || state.mode === 'story') && state.turn === 2 && !state.over;
     }
 
     function maybeRunComputerTurn() {
@@ -1344,6 +2459,10 @@
     function runComputerTurn() {
       const mon = activeMon(2);
       const replacement = bestComputerSwitch();
+      if (state.items[2].potion > 0 && mon.currentHp / mon.maxHp < .34 && Math.random() < .72) {
+        usePotion();
+        return;
+      }
       if (replacement !== -1 && mon.currentHp / mon.maxHp < .28 && Math.random() < .45) {
         switchPokemon(replacement);
         return;
@@ -1353,11 +2472,12 @@
 
     function bestComputerSwitch() {
       const current = activeMon(2);
+      const human = activeMon(1);
       let bestIndex = -1;
-      let bestScore = current.currentHp / current.maxHp;
+      let bestScore = current.currentHp / current.maxHp - bestIncomingThreat(human, current) * .15;
       state.teams[2].forEach((mon, index) => {
         if (mon.fainted || index === state.active[2]) return;
-        const score = mon.currentHp / mon.maxHp;
+        const score = mon.currentHp / mon.maxHp - bestIncomingThreat(human, mon) * .15 + bestOutgoingThreat(mon, human) * .08;
         if (score > bestScore + .25) {
           bestScore = score;
           bestIndex = index;
@@ -1372,9 +2492,27 @@
 
     function moveScore(move, attacker, defender) {
       if (move.transform) return attacker.transformed ? -1 : 90;
+      if (move.ppLeft <= 0) return -999;
+      if (move.category === 'status') {
+        let score = 22;
+        if (move.weather && !state.weather) score += 16;
+        if (move.effect && move.effect.status && !defender.status) score += 18;
+        if (move.effect && move.effect.confusion && defender.confusionTurns <= 0) score += 12;
+        if (move.stat && move.stat.target === 'self') score += attacker.currentHp / attacker.maxHp > .55 ? 18 : 4;
+        if (move.stat && move.stat.target === 'foe') score += 12;
+        return score + Math.random() * 8;
+      }
       const stab = attacker.types.includes(move.type) ? 1.25 : 1;
       const effect = move.effect && (move.effect.status || move.effect.confusion) ? 10 : 0;
-      return move.power * effectiveness(move.type, defender.types) * stab * (move.acc / 100) + effect + Math.random() * 8;
+      return move.power * effectiveness(move.type, defender.types) * stab * weatherMultiplier(move.type) * (move.acc / 100) + effect + Math.random() * 8;
+    }
+
+    function bestIncomingThreat(attacker, defender) {
+      return Math.max(...attacker.moves.filter(move => move.category !== 'status').map(move => effectiveness(move.type, defender.types)));
+    }
+
+    function bestOutgoingThreat(attacker, defender) {
+      return Math.max(...attacker.moves.filter(move => move.category !== 'status').map(move => effectiveness(move.type, defender.types)));
     }
 
     function maybeApplyMoveEffect(move, defender, defenderPlayer) {
@@ -1398,7 +2536,7 @@
     function checkActionBlocked(mon, player) {
       if (mon.flinch) {
         mon.flinch = false;
-        setDialog(`${displayName(mon.name)} est apeure et rate son action !`);
+        setDialog(`${displayName(mon.name)} est apeuré et rate son action !`);
         finishTurn(true);
         return true;
       }
@@ -1406,18 +2544,18 @@
         mon.statusTurns -= 1;
         if (mon.statusTurns <= 0) {
           mon.status = null;
-          setDialog(`${displayName(mon.name)} se reveille !`);
+          setDialog(`${displayName(mon.name)} se réveille !`);
           updateBattle();
           return false;
         }
-        setDialog(`${displayName(mon.name)} dort profondement...`);
+        setDialog(`${displayName(mon.name)} dort profondément...`);
         finishTurn(true);
         return true;
       }
       if (mon.status === 'freeze') {
         if (Math.random() < .28) {
           mon.status = null;
-          setDialog(`${displayName(mon.name)} degèle et peut attaquer !`);
+          setDialog(`${displayName(mon.name)} dégèle et peut attaquer !`);
           updateBattle();
           return false;
         }
@@ -1426,7 +2564,7 @@
         return true;
       }
       if (mon.status === 'paralysis' && Math.random() < .25) {
-        setDialog(`${displayName(mon.name)} est paralyse ! Il ne peut pas bouger !`);
+        setDialog(`${displayName(mon.name)} est paralysé ! Il ne peut pas bouger !`);
         finishTurn(true);
         return true;
       }
@@ -1468,8 +2606,10 @@
       document.body.classList.remove('in-battle');
       els.battle.classList.add('hidden');
       els.setup.classList.remove('hidden');
-      els.phaseBadge.textContent = 'Selection des equipes';
+      els.phaseBadge.textContent = 'Sélection des équipes';
       els.dialog.textContent = 'Que doit faire ton Pokémon ?';
+      renderStoryPanel();
+      renderTeams();
     }
 
     function effectiveness(type, defenderTypes) {
@@ -1512,7 +2652,13 @@
     }
 
     function setDialog(text) { els.dialog.textContent = text; }
-    function playerName(player) { return player === 1 ? 'Youssef' : (state && state.mode === 'solo') || (!state && gameMode === 'solo') ? 'Ordinateur' : 'Younes'; }
+    function playerName(player) {
+      if (player === 1) return ((state && state.mode === 'story') || (!state && gameMode === 'story')) ? storyProfile().hero : 'Youssef';
+      if (state && state.wildEncounter) return 'Créature sauvage';
+      if (state && state.trainerName) return state.trainerName;
+      if ((state && state.mode === 'story') || (!state && gameMode === 'story')) return chapterOpponentName(storyChapters[(state && state.storyChapter !== null ? state.storyChapter : storyProgress) % storyChapters.length]);
+      return (state && state.mode === 'solo') || (!state && gameMode === 'solo') ? 'Ordinateur' : 'Younes';
+    }
     function activeMon(player) { return state.teams[player][state.active[player]]; }
     function pokemonByKey(key) { return pokemon.find(p => p.key === key); }
     function sprite(mon, shiny = false) { return `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${shiny ? 'shiny/' : ''}${mon.spriteId || mon.id || mon}.png`; }
@@ -1522,18 +2668,23 @@
     }
     function generationOf(id) { return id <= 151 ? 1 : id <= 251 ? 2 : id <= 386 ? 3 : id <= 493 ? 4 : '?'; }
     function variantKey(key, shiny) { return `${key}-${shiny ? 'shiny' : 'normal'}`; }
-    function statusLabel(status) { return ({ burn: 'brulure', poison: 'poison', paralysis: 'paralysie', freeze: 'gel', sleep: 'sommeil', confusion: 'confusion', flinch: 'apeure' })[status] || status; }
+    function typeLabel(type) { return TYPE_LABELS[type] || type; }
+    function categoryLabel(category) { return CATEGORY_LABELS[category] || category; }
+    function statLabel(stat) { return STAT_LABELS[stat] || stat; }
+    function statusLabel(status) { return ({ burn: 'brûlure', poison: 'poison', paralysis: 'paralysie', freeze: 'gel', sleep: 'sommeil', confusion: 'confusion', flinch: 'peur' })[status] || status; }
+    function weatherLabel(weather) { return ({ rain: 'pluie', sun: 'soleil', sand: 'tempête de sable', mist: 'brume' })[weather] || weather; }
     function effectText(move) {
       const effect = move.effect || {};
-      if (effect.status) return `<span>${Math.round(effect.chance * 100)}% ${statusLabel(effect.status).toUpperCase()}</span>`;
-      if (effect.confusion) return `<span>${Math.round(effect.confusion * 100)}% CONFUSION</span>`;
-      if (move.flinch || effect.flinch) return `<span>${Math.round((move.flinch || effect.flinch) * 100)}% APEURE</span>`;
+      if (effect.status) return `<span>${Math.round(effect.chance * 100)} % ${statusLabel(effect.status)}</span>`;
+      if (effect.confusion) return `<span>${Math.round(effect.confusion * 100)} % confusion</span>`;
+      if (move.flinch || effect.flinch) return `<span>${Math.round((move.flinch || effect.flinch) * 100)} % peur</span>`;
       return '';
     }
     function statusTags(mon) {
-      return `${mon.mega ? '<span class="flag">MEGA</span>' : ''}${mon.shiny ? '<span class="flag">SHINY</span>' : ''}${mon.transformed ? '<span class="flag psychic">TRANSFORME</span>' : ''}${mon.status ? `<span class="flag ${mon.status}">${statusLabel(mon.status).toUpperCase()}${mon.statusTurns > 0 ? ' ' + mon.statusTurns : ''}</span>` : ''}${mon.confusionTurns > 0 ? `<span class="flag confusion">CONFUS ${mon.confusionTurns}</span>` : ''}${mon.flinch ? '<span class="flag flinch">APEURE</span>' : ''}${mon.guard ? '<span class="flag guard">GARDE</span>' : ''}`;
+      const boosted = mon.stages ? Object.entries(mon.stages).filter(([, value]) => value !== 0).map(([key, value]) => `<span class="flag stage">${statLabel(key)} ${value > 0 ? '+' : ''}${value}</span>`).join('') : '';
+      return `${mon.mega ? '<span class="flag">Méga-évolution</span>' : ''}${mon.shiny ? '<span class="flag">Shiny</span>' : ''}${mon.transformed ? '<span class="flag psychic">Transformé</span>' : ''}${mon.status ? `<span class="flag ${mon.status}">${statusLabel(mon.status)}${mon.statusTurns > 0 ? ' ' + mon.statusTurns : ''}</span>` : ''}${mon.confusionTurns > 0 ? `<span class="flag confusion">confus ${mon.confusionTurns}</span>` : ''}${mon.flinch ? '<span class="flag flinch">apeuré</span>' : ''}${mon.guard ? '<span class="flag guard">garde</span>' : ''}${boosted}`;
     }
-    function typeTags(types) { return `<div class="types">${types.map(type => `<span class="type ${type}">${type}</span>`).join('')}</div>`; }
+    function typeTags(types) { return `<div class="types">${types.map(type => `<span class="type ${type}">${typeLabel(type)}</span>`).join('')}</div>`; }
     function shuffle(items) { return [...items].sort(() => Math.random() - .5); }
     function button(text, className, onClick) { const btn = document.createElement('button'); btn.className = className; btn.textContent = text; btn.addEventListener('click', onClick); return btn; }
   </script>
